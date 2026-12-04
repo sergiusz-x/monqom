@@ -22,7 +22,9 @@ export function getApiErrorMessage(error: unknown, fallback?: string): string {
   return fallback ?? i18n.t("apiErrors.generic");
 }
 
-const ERROR_CODE_KEYS: Record<string, AppTranslationKey> = {
+type ApiErrorTranslationKey = Extract<AppTranslationKey, `apiErrors.${string}`>;
+
+const ERROR_CODE_KEYS: Record<string, ApiErrorTranslationKey> = {
   INVALID_CREDENTIALS: "apiErrors.invalidCredentials",
   EMAIL_NOT_VERIFIED: "apiErrors.emailNotVerified",
   EMAIL_ALREADY_EXISTS: "apiErrors.emailAlreadyExists",
@@ -37,7 +39,7 @@ const ERROR_CODE_KEYS: Record<string, AppTranslationKey> = {
   INTERNAL_ERROR: "apiErrors.internal",
 };
 
-const STATUS_KEYS: Partial<Record<number, AppTranslationKey>> = {
+const STATUS_KEYS: Partial<Record<number, ApiErrorTranslationKey>> = {
   400: "apiErrors.validation",
   401: "apiErrors.authenticationRequired",
   403: "apiErrors.accessDenied",

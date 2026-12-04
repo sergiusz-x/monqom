@@ -13,8 +13,6 @@
  * Do not edit the class manually.
  */
 
-import type { InlineResponse20010RecentTransactions } from "./inline-response20010-recent-transactions";
-
 /**
  *
  * @export
@@ -23,26 +21,67 @@ import type { InlineResponse20010RecentTransactions } from "./inline-response200
 export interface InlineResponse20011 {
   /**
    *
-   * @type {Array<InlineResponse20010RecentTransactions>}
+   * @type {string}
    * @memberof InlineResponse20011
    */
-  data: Array<InlineResponse20010RecentTransactions>;
+  id: string;
   /**
    *
-   * @type {number}
+   * @type {string}
    * @memberof InlineResponse20011
    */
-  total: number;
+  workspace_id: string;
   /**
    *
-   * @type {number}
+   * @type {string}
    * @memberof InlineResponse20011
    */
-  limit: number;
+  name: string;
   /**
    *
-   * @type {number}
+   * @type {string}
    * @memberof InlineResponse20011
    */
-  offset: number;
+  type: InlineResponse20011TypeEnum;
+  /**
+   *
+   * @type {string}
+   * @memberof InlineResponse20011
+   */
+  system_key: string | null;
+  /**
+   *
+   * @type {boolean}
+   * @memberof InlineResponse20011
+   */
+  is_archived: boolean;
+  /**
+   *
+   * @type {string}
+   * @memberof InlineResponse20011
+   */
+  archived_at: string | null;
+  /**
+   *
+   * @type {string}
+   * @memberof InlineResponse20011
+   */
+  created_at: string;
+  /**
+   *
+   * @type {string}
+   * @memberof InlineResponse20011
+   */
+  updated_at: string;
 }
+
+export const InlineResponse20011TypeEnum = {
+  Cash: "cash",
+  DebitCard: "debit_card",
+  CreditCard: "credit_card",
+  Bank: "bank",
+  Other: "other",
+} as const;
+
+export type InlineResponse20011TypeEnum =
+  (typeof InlineResponse20011TypeEnum)[keyof typeof InlineResponse20011TypeEnum];

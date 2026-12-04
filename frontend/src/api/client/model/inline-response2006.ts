@@ -13,6 +13,8 @@
  * Do not edit the class manually.
  */
 
+import type { WorkspacesWorkspaceIdCategoriesChildren1 } from "./workspaces-workspace-id-categories-children1";
+
 /**
  *
  * @export
@@ -36,56 +38,55 @@ export interface InlineResponse2006 {
    * @type {string}
    * @memberof InlineResponse2006
    */
-  type: string;
+  system_key: string | null;
   /**
    *
    * @type {string}
    * @memberof InlineResponse2006
    */
-  timezone: string;
+  type: InlineResponse2006TypeEnum;
   /**
    *
    * @type {string}
    * @memberof InlineResponse2006
    */
-  baseCurrency: string;
+  icon: string | null;
   /**
    *
    * @type {string}
    * @memberof InlineResponse2006
    */
-  createdAt: string;
+  parent_id: string | null;
   /**
    *
-   * @type {string}
+   * @type {number}
    * @memberof InlineResponse2006
    */
-  updatedAt: string;
-  /**
-   *
-   * @type {string}
-   * @memberof InlineResponse2006
-   */
-  lastPaymentSourceId?: string | null;
+  sort_order: number;
   /**
    *
    * @type {boolean}
    * @memberof InlineResponse2006
    */
-  baseCurrencyLocked: boolean;
+  is_archived: boolean;
   /**
    *
    * @type {string}
    * @memberof InlineResponse2006
    */
-  role?: InlineResponse2006RoleEnum;
+  archived_at: string | null;
+  /**
+   *
+   * @type {Array<WorkspacesWorkspaceIdCategoriesChildren1>}
+   * @memberof InlineResponse2006
+   */
+  children: Array<WorkspacesWorkspaceIdCategoriesChildren1>;
 }
 
-export const InlineResponse2006RoleEnum = {
-  Member: "member",
-  Admin: "admin",
-  Owner: "owner",
+export const InlineResponse2006TypeEnum = {
+  Expense: "expense",
+  Income: "income",
 } as const;
 
-export type InlineResponse2006RoleEnum =
-  (typeof InlineResponse2006RoleEnum)[keyof typeof InlineResponse2006RoleEnum];
+export type InlineResponse2006TypeEnum =
+  (typeof InlineResponse2006TypeEnum)[keyof typeof InlineResponse2006TypeEnum];

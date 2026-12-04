@@ -48,6 +48,8 @@ import type { CurrentPasswordDto } from "../model";
 // @ts-ignore
 import type { EmailDto } from "../model";
 // @ts-ignore
+import type { InlineResponse200 } from "../model";
+// @ts-ignore
 import type { InlineResponse2001 } from "../model";
 // @ts-ignore
 import type { InlineResponse2002 } from "../model";
@@ -55,8 +57,6 @@ import type { InlineResponse2002 } from "../model";
 import type { InlineResponse2003 } from "../model";
 // @ts-ignore
 import type { InlineResponse2004 } from "../model";
-// @ts-ignore
-import type { InlineResponse2005 } from "../model";
 // @ts-ignore
 import type { InlineResponse201 } from "../model";
 // @ts-ignore
@@ -760,7 +760,7 @@ export const AuthApiFp = function (configuration?: Configuration) {
       (
         axios?: AxiosInstance,
         basePath?: string,
-      ) => AxiosPromise<InlineResponse2005>
+      ) => AxiosPromise<InlineResponse2004>
     > {
       const localVarAxiosArgs =
         await localVarAxiosParamCreator.authControllerChangePassword(
@@ -787,7 +787,7 @@ export const AuthApiFp = function (configuration?: Configuration) {
       (
         axios?: AxiosInstance,
         basePath?: string,
-      ) => AxiosPromise<InlineResponse2005>
+      ) => AxiosPromise<InlineResponse2004>
     > {
       const localVarAxiosArgs =
         await localVarAxiosParamCreator.authControllerDisableTwoFactor(
@@ -814,7 +814,7 @@ export const AuthApiFp = function (configuration?: Configuration) {
       (
         axios?: AxiosInstance,
         basePath?: string,
-      ) => AxiosPromise<InlineResponse2005>
+      ) => AxiosPromise<InlineResponse2004>
     > {
       const localVarAxiosArgs =
         await localVarAxiosParamCreator.authControllerForgotPassword(
@@ -839,7 +839,7 @@ export const AuthApiFp = function (configuration?: Configuration) {
       (
         axios?: AxiosInstance,
         basePath?: string,
-      ) => AxiosPromise<InlineResponse2001>
+      ) => AxiosPromise<InlineResponse200>
     > {
       const localVarAxiosArgs =
         await localVarAxiosParamCreator.authControllerGetCsrfToken(options);
@@ -882,7 +882,7 @@ export const AuthApiFp = function (configuration?: Configuration) {
       (
         axios?: AxiosInstance,
         basePath?: string,
-      ) => AxiosPromise<InlineResponse2005>
+      ) => AxiosPromise<InlineResponse2004>
     > {
       const localVarAxiosArgs =
         await localVarAxiosParamCreator.authControllerLogout(options);
@@ -955,7 +955,7 @@ export const AuthApiFp = function (configuration?: Configuration) {
       (
         axios?: AxiosInstance,
         basePath?: string,
-      ) => AxiosPromise<InlineResponse2005>
+      ) => AxiosPromise<InlineResponse2004>
     > {
       const localVarAxiosArgs =
         await localVarAxiosParamCreator.authControllerResendVerification(
@@ -982,7 +982,7 @@ export const AuthApiFp = function (configuration?: Configuration) {
       (
         axios?: AxiosInstance,
         basePath?: string,
-      ) => AxiosPromise<InlineResponse2005>
+      ) => AxiosPromise<InlineResponse2004>
     > {
       const localVarAxiosArgs =
         await localVarAxiosParamCreator.authControllerResetPassword(
@@ -1007,7 +1007,7 @@ export const AuthApiFp = function (configuration?: Configuration) {
       (
         axios?: AxiosInstance,
         basePath?: string,
-      ) => AxiosPromise<InlineResponse2002>
+      ) => AxiosPromise<InlineResponse2001>
     > {
       const localVarAxiosArgs =
         await localVarAxiosParamCreator.authControllerSetupTwoFactor(options);
@@ -1031,7 +1031,7 @@ export const AuthApiFp = function (configuration?: Configuration) {
       (
         axios?: AxiosInstance,
         basePath?: string,
-      ) => AxiosPromise<InlineResponse2005>
+      ) => AxiosPromise<InlineResponse2004>
     > {
       const localVarAxiosArgs =
         await localVarAxiosParamCreator.authControllerVerifyEmail(
@@ -1058,7 +1058,7 @@ export const AuthApiFp = function (configuration?: Configuration) {
       (
         axios?: AxiosInstance,
         basePath?: string,
-      ) => AxiosPromise<InlineResponse2004>
+      ) => AxiosPromise<InlineResponse2003>
     > {
       const localVarAxiosArgs =
         await localVarAxiosParamCreator.authControllerVerifyTwoFactor(
@@ -1085,7 +1085,7 @@ export const AuthApiFp = function (configuration?: Configuration) {
       (
         axios?: AxiosInstance,
         basePath?: string,
-      ) => AxiosPromise<InlineResponse2003>
+      ) => AxiosPromise<InlineResponse2002>
     > {
       const localVarAxiosArgs =
         await localVarAxiosParamCreator.authControllerVerifyTwoFactorSetup(
@@ -1122,7 +1122,7 @@ export const AuthApiFactory = function (
     authControllerChangePassword(
       changePasswordDto: ChangePasswordDto,
       options?: any,
-    ): AxiosPromise<InlineResponse2005> {
+    ): AxiosPromise<InlineResponse2004> {
       return localVarFp
         .authControllerChangePassword(changePasswordDto, options)
         .then((request) => request(axios, basePath));
@@ -1136,7 +1136,7 @@ export const AuthApiFactory = function (
     authControllerDisableTwoFactor(
       currentPasswordDto: CurrentPasswordDto,
       options?: any,
-    ): AxiosPromise<InlineResponse2005> {
+    ): AxiosPromise<InlineResponse2004> {
       return localVarFp
         .authControllerDisableTwoFactor(currentPasswordDto, options)
         .then((request) => request(axios, basePath));
@@ -1150,7 +1150,7 @@ export const AuthApiFactory = function (
     authControllerForgotPassword(
       emailDto: EmailDto,
       options?: any,
-    ): AxiosPromise<InlineResponse2005> {
+    ): AxiosPromise<InlineResponse2004> {
       return localVarFp
         .authControllerForgotPassword(emailDto, options)
         .then((request) => request(axios, basePath));
@@ -1160,9 +1160,7 @@ export const AuthApiFactory = function (
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    authControllerGetCsrfToken(
-      options?: any,
-    ): AxiosPromise<InlineResponse2001> {
+    authControllerGetCsrfToken(options?: any): AxiosPromise<InlineResponse200> {
       return localVarFp
         .authControllerGetCsrfToken(options)
         .then((request) => request(axios, basePath));
@@ -1186,7 +1184,7 @@ export const AuthApiFactory = function (
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    authControllerLogout(options?: any): AxiosPromise<InlineResponse2005> {
+    authControllerLogout(options?: any): AxiosPromise<InlineResponse2004> {
       return localVarFp
         .authControllerLogout(options)
         .then((request) => request(axios, basePath));
@@ -1224,7 +1222,7 @@ export const AuthApiFactory = function (
     authControllerResendVerification(
       emailDto: EmailDto,
       options?: any,
-    ): AxiosPromise<InlineResponse2005> {
+    ): AxiosPromise<InlineResponse2004> {
       return localVarFp
         .authControllerResendVerification(emailDto, options)
         .then((request) => request(axios, basePath));
@@ -1238,7 +1236,7 @@ export const AuthApiFactory = function (
     authControllerResetPassword(
       resetPasswordDto: ResetPasswordDto,
       options?: any,
-    ): AxiosPromise<InlineResponse2005> {
+    ): AxiosPromise<InlineResponse2004> {
       return localVarFp
         .authControllerResetPassword(resetPasswordDto, options)
         .then((request) => request(axios, basePath));
@@ -1250,7 +1248,7 @@ export const AuthApiFactory = function (
      */
     authControllerSetupTwoFactor(
       options?: any,
-    ): AxiosPromise<InlineResponse2002> {
+    ): AxiosPromise<InlineResponse2001> {
       return localVarFp
         .authControllerSetupTwoFactor(options)
         .then((request) => request(axios, basePath));
@@ -1264,7 +1262,7 @@ export const AuthApiFactory = function (
     authControllerVerifyEmail(
       tokenDto: TokenDto,
       options?: any,
-    ): AxiosPromise<InlineResponse2005> {
+    ): AxiosPromise<InlineResponse2004> {
       return localVarFp
         .authControllerVerifyEmail(tokenDto, options)
         .then((request) => request(axios, basePath));
@@ -1278,7 +1276,7 @@ export const AuthApiFactory = function (
     authControllerVerifyTwoFactor(
       tokenDto: TokenDto,
       options?: any,
-    ): AxiosPromise<InlineResponse2004> {
+    ): AxiosPromise<InlineResponse2003> {
       return localVarFp
         .authControllerVerifyTwoFactor(tokenDto, options)
         .then((request) => request(axios, basePath));
@@ -1292,7 +1290,7 @@ export const AuthApiFactory = function (
     authControllerVerifyTwoFactorSetup(
       tokenDto: TokenDto,
       options?: any,
-    ): AxiosPromise<InlineResponse2003> {
+    ): AxiosPromise<InlineResponse2002> {
       return localVarFp
         .authControllerVerifyTwoFactorSetup(tokenDto, options)
         .then((request) => request(axios, basePath));

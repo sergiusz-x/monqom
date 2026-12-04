@@ -1,667 +1,711 @@
 import {
-    BadRequestException,
-    ConflictException,
-    Injectable,
-    UnauthorizedException,
-} from '@nestjs/common'
-import { randomBytes } from 'crypto'
-import * as argon2 from 'argon2'
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  UnauthorizedException,
+} from "@nestjs/common";
+import { randomBytes } from "crypto";
+import * as argon2 from "argon2";
 import {
-    validateEmailInput,
-    validateLoginInput,
-    validatePassword,
-    validateRegistrationInput,
-    validateResetPasswordInput,
-    validateVerificationTokenInput,
-} from '../../shared/utils/validation'
-import { PrismaService } from '../../shared/database/prisma.service'
-import { AuthRepository } from './auth.repository'
-import { logger } from '../../shared/utils/logger'
-import { WorkspaceService } from '../workspace/workspace.service'
-import { normalizeCurrency } from '../../shared/currency/currency.service'
-import { EmailOutboxService } from '../../shared/email/email-outbox.service'
-import { mapAuthenticatedSessionUser, mapRegisteredUser } from './auth-user.mapper'
-import { isPrismaUniqueConstraintError } from '../../shared/database/prisma-errors'
-import { ConfigService } from '@nestjs/config'
+  validateEmailInput,
+  validateLoginInput,
+  validatePassword,
+  validateRegistrationInput,
+  validateResetPasswordInput,
+  validateVerificationTokenInput,
+} from "../../shared/utils/validation";
+import { PrismaService } from "../../shared/database/prisma.service";
+import { AuthRepository } from "./auth.repository";
+import { logger } from "../../shared/utils/logger";
+import { WorkspaceService } from "../workspace/workspace.service";
+import { normalizeCurrency } from "../../shared/currency/currency.service";
+import { EmailOutboxService } from "../../shared/email/email-outbox.service";
+import {
+  mapAuthenticatedSessionUser,
+  mapRegisteredUser,
+} from "./auth-user.mapper";
+import { isPrismaUniqueConstraintError } from "../../shared/database/prisma-errors";
+import { ConfigService } from "@nestjs/config";
 
-const EMAIL_VERIFICATION_TOKEN_TTL_MS = 24 * 60 * 60 * 1000
-const PASSWORD_RESET_TOKEN_TTL_MS = 60 * 60 * 1000
-const INVALID_EMAIL_VERIFICATION_TOKEN_MESSAGE = 'Verification token is invalid or expired'
-const INVALID_PASSWORD_RESET_TOKEN_MESSAGE = 'Password reset token is invalid or expired'
-const EMAIL_VERIFIED_SUCCESS_MESSAGE = 'Email verified successfully'
-const EMAIL_VERIFICATION_SENT_MESSAGE = 'Verification email sent'
+const EMAIL_VERIFICATION_TOKEN_TTL_MS = 24 * 60 * 60 * 1000;
+const PASSWORD_RESET_TOKEN_TTL_MS = 60 * 60 * 1000;
+const INVALID_EMAIL_VERIFICATION_TOKEN_MESSAGE =
+  "Verification token is invalid or expired";
+const INVALID_PASSWORD_RESET_TOKEN_MESSAGE =
+  "Password reset token is invalid or expired";
+const EMAIL_VERIFIED_SUCCESS_MESSAGE = "Email verified successfully";
+const EMAIL_VERIFICATION_SENT_MESSAGE = "Verification email sent";
 const PASSWORD_RESET_SENT_MESSAGE =
-    'If an account with that email exists, a password reset link has been generated'
-const PASSWORD_RESET_SUCCESS_MESSAGE = 'Password reset successfully'
-const PASSWORD_CHANGE_SUCCESS_MESSAGE = 'Password changed successfully'
-const INVALID_CREDENTIALS_MESSAGE = 'Invalid email or password'
+  "If an account with that email exists, a password reset link has been generated";
+const PASSWORD_RESET_SUCCESS_MESSAGE = "Password reset successfully";
+const PASSWORD_CHANGE_SUCCESS_MESSAGE = "Password changed successfully";
+const INVALID_CREDENTIALS_MESSAGE = "Invalid email or password";
 // Match the cost of a real password check when no usable account exists.
 const DUMMY_PASSWORD_HASH =
-    '$argon2id$v=19$m=65536,t=3,p=4$vCOQNlPyvBIAAaqePYi7MQ$A7mHEIkymU53qFYEPoPH7r1frwzpBtdPMsJbqTJO0NA'
-const EMAIL_NOT_VERIFIED_MESSAGE = 'Email address must be verified before logging in'
+  "$argon2id$v=19$m=65536,t=3,p=4$vCOQNlPyvBIAAaqePYi7MQ$A7mHEIkymU53qFYEPoPH7r1frwzpBtdPMsJbqTJO0NA";
+const EMAIL_NOT_VERIFIED_MESSAGE =
+  "Email address must be verified before logging in";
 
 export interface RegisterCommand {
-    email: string
-    name: string
-    password: string
-    locale?: 'en' | 'pl'
-    baseCurrency?: string
+  email: string;
+  name: string;
+  password: string;
+  locale?: "en" | "pl";
+  baseCurrency?: string;
 }
 
 export interface VerifyEmailCommand {
-    token: string
+  token: string;
 }
 
 export interface LoginCommand {
-    email: string
-    password: string
+  email: string;
+  password: string;
 }
 
 export type LoginServiceResult =
-    | {
-          type: 'authenticated'
-          user: AuthenticatedSessionUserResponse
-      }
-    | {
-          type: 'two_factor_required'
-          userId: string
-          sessionVersion: number
-      }
+  | {
+      type: "authenticated";
+      user: AuthenticatedSessionUserResponse;
+    }
+  | {
+      type: "two_factor_required";
+      userId: string;
+      sessionVersion: number;
+    };
 
 export interface ResendVerificationCommand {
-    email: string
+  email: string;
 }
 
 export interface ForgotPasswordCommand {
-    email: string
+  email: string;
 }
 
 export interface ResetPasswordCommand {
-    token: string
-    newPassword: string
+  token: string;
+  newPassword: string;
 }
 
 export interface ChangePasswordCommand {
-    currentPassword: string
-    newPassword: string
+  currentPassword: string;
+  newPassword: string;
 }
 
 export interface UpdateUserProfileCommand {
-    name?: string
-    locale?: 'en' | 'pl'
-    hideSalaryAmounts?: boolean
+  name?: string;
+  locale?: "en" | "pl";
+  hideSalaryAmounts?: boolean;
 }
 
 export interface AuthAuditEventInput {
-    userId: string
-    ipAddress?: string
+  userId: string;
+  ipAddress?: string;
 }
 
 export interface AuthActionResponse {
-    message: string
+  message: string;
 }
 
 export interface RegisteredUserResponse {
-    id: string
-    email: string
-    name: string
-    locale: string
-    hideSalaryAmounts: boolean
-    emailVerified: boolean
-    totpEnabled: boolean
-    createdAt: Date
-    updatedAt: Date
+  id: string;
+  email: string;
+  name: string;
+  locale: string;
+  hideSalaryAmounts: boolean;
+  emailVerified: boolean;
+  totpEnabled: boolean;
+  createdAt: Date;
+  updatedAt: Date;
 }
 
-export type AuthenticatedUserResponse = RegisteredUserResponse
+export type AuthenticatedUserResponse = RegisteredUserResponse;
 export type AuthenticatedSessionUserResponse = AuthenticatedUserResponse & {
-    sessionVersion: number
-}
+  sessionVersion: number;
+};
 
 @Injectable()
 export class AuthService {
-    constructor(
-        private readonly authRepository: AuthRepository,
-        private readonly workspaceService: WorkspaceService,
-        private readonly prisma: PrismaService,
-        private readonly emailOutbox: EmailOutboxService,
-        private readonly configService: ConfigService,
-    ) {}
+  constructor(
+    private readonly authRepository: AuthRepository,
+    private readonly workspaceService: WorkspaceService,
+    private readonly prisma: PrismaService,
+    private readonly emailOutbox: EmailOutboxService,
+    private readonly configService: ConfigService,
+  ) {}
 
-    async register(input: RegisterCommand): Promise<RegisteredUserResponse> {
-        const { email, name, password, errors } = validateRegistrationInput(input)
+  async register(input: RegisterCommand): Promise<RegisteredUserResponse> {
+    const { email, name, password, errors } = validateRegistrationInput(input);
 
-        if (errors.length > 0 || !email || !name || !password) {
-            throw new BadRequestException(errors)
-        }
-
-        const locale = input.locale === undefined ? 'en' : input.locale
-        if (locale !== 'en' && locale !== 'pl')
-            throw new BadRequestException(['Locale must be one of: en, pl'])
-        const baseCurrency = normalizeCurrency(
-            input.baseCurrency ?? (locale === 'pl' ? 'PLN' : 'USD'),
-        )
-
-        const existingUser = await this.authRepository.findUserByEmail(email)
-
-        if (existingUser) {
-            throw new ConflictException({
-                code: 'EMAIL_ALREADY_EXISTS',
-                message: 'A user with this email already exists',
-            })
-        }
-
-        const passwordHash = await argon2.hash(password, {
-            type: argon2.argon2id,
-        })
-
-        const verificationTokenPayload = createTokenPayload(EMAIL_VERIFICATION_TOKEN_TTL_MS)
-
-        try {
-            const user = await this.prisma.$transaction(async (tx) => {
-                const createdUser = await this.authRepository.createUserWithVerificationToken(
-                    {
-                        email,
-                        name,
-                        passwordHash,
-                        verificationToken: verificationTokenPayload.token,
-                        verificationTokenExpiresAt: verificationTokenPayload.expiresAt,
-                        ...(input.locale !== undefined ? { locale } : {}),
-                    },
-                    tx,
-                )
-
-                if (input.baseCurrency !== undefined || input.locale !== undefined) {
-                    await this.workspaceService.createPersonalWorkspace(
-                        createdUser.id,
-                        createdUser.name,
-                        tx,
-                        baseCurrency,
-                    )
-                } else {
-                    await this.workspaceService.createPersonalWorkspace(
-                        createdUser.id,
-                        createdUser.name,
-                        tx,
-                    )
-                }
-
-                await this.emailOutbox.enqueue(
-                    'verification',
-                    createdUser.email,
-                    verificationTokenPayload.token,
-                    tx,
-                )
-
-                return createdUser
-            })
-
-            this.exposeVerificationToken('registration', verificationTokenPayload.token)
-
-            return mapRegisteredUser(user)
-        } catch (error) {
-            if (isPrismaUniqueConstraintError(error)) {
-                throw new ConflictException({
-                    code: 'EMAIL_ALREADY_EXISTS',
-                    message: 'A user with this email already exists',
-                })
-            }
-
-            throw error
-        }
+    if (errors.length > 0 || !email || !name || !password) {
+      throw new BadRequestException(errors);
     }
 
-    async verifyEmail(input: VerifyEmailCommand): Promise<AuthActionResponse> {
-        const { token, errors } = validateVerificationTokenInput(input)
+    const locale = input.locale === undefined ? "en" : input.locale;
+    if (locale !== "en" && locale !== "pl")
+      throw new BadRequestException(["Locale must be one of: en, pl"]);
+    const baseCurrency = normalizeCurrency(
+      input.baseCurrency ?? (locale === "pl" ? "PLN" : "USD"),
+    );
 
-        if (errors.length > 0 || !token) {
-            throw new BadRequestException(errors)
-        }
+    const existingUser = await this.authRepository.findUserByEmail(email);
 
-        const now = new Date()
-        const storedToken = await this.authRepository.findEmailVerificationTokenWithUser(token)
+    if (existingUser) {
+      throw new ConflictException({
+        code: "EMAIL_ALREADY_EXISTS",
+        message: "A user with this email already exists",
+      });
+    }
 
-        if (
-            !storedToken ||
-            storedToken.usedAt !== null ||
-            storedToken.user.emailVerified ||
-            storedToken.expiresAt.getTime() <= now.getTime()
-        ) {
-            throw new BadRequestException({
-                code: 'INVALID_EMAIL_VERIFICATION_TOKEN',
-                message: INVALID_EMAIL_VERIFICATION_TOKEN_MESSAGE,
-            })
-        }
+    const passwordHash = await argon2.hash(password, {
+      type: argon2.argon2id,
+    });
 
-        const wasVerified = await this.authRepository.consumeVerificationTokensAndMarkEmailVerified(
+    const verificationTokenPayload = createTokenPayload(
+      EMAIL_VERIFICATION_TOKEN_TTL_MS,
+    );
+
+    try {
+      const user = await this.prisma.$transaction(async (tx) => {
+        const createdUser =
+          await this.authRepository.createUserWithVerificationToken(
             {
-                userId: storedToken.userId,
-                verifiedAt: now,
+              email,
+              name,
+              passwordHash,
+              verificationToken: verificationTokenPayload.token,
+              verificationTokenExpiresAt: verificationTokenPayload.expiresAt,
+              ...(input.locale !== undefined ? { locale } : {}),
             },
-        )
+            tx,
+          );
 
-        if (!wasVerified) {
-            throw new BadRequestException({
-                code: 'INVALID_EMAIL_VERIFICATION_TOKEN',
-                message: INVALID_EMAIL_VERIFICATION_TOKEN_MESSAGE,
-            })
+        if (input.baseCurrency !== undefined || input.locale !== undefined) {
+          await this.workspaceService.createPersonalWorkspace(
+            createdUser.id,
+            createdUser.name,
+            tx,
+            baseCurrency,
+          );
+        } else {
+          await this.workspaceService.createPersonalWorkspace(
+            createdUser.id,
+            createdUser.name,
+            tx,
+          );
         }
 
-        return {
-            message: EMAIL_VERIFIED_SUCCESS_MESSAGE,
-        }
+        await this.emailOutbox.enqueue(
+          "verification",
+          createdUser.email,
+          verificationTokenPayload.token,
+          tx,
+        );
+
+        return createdUser;
+      });
+
+      this.exposeVerificationToken(
+        "registration",
+        verificationTokenPayload.token,
+      );
+
+      return mapRegisteredUser(user);
+    } catch (error) {
+      if (isPrismaUniqueConstraintError(error)) {
+        throw new ConflictException({
+          code: "EMAIL_ALREADY_EXISTS",
+          message: "A user with this email already exists",
+        });
+      }
+
+      throw error;
+    }
+  }
+
+  async verifyEmail(input: VerifyEmailCommand): Promise<AuthActionResponse> {
+    const { token, errors } = validateVerificationTokenInput(input);
+
+    if (errors.length > 0 || !token) {
+      throw new BadRequestException(errors);
     }
 
-    async login(input: LoginCommand): Promise<LoginServiceResult> {
-        const { email, password, errors } = validateLoginInput(input)
+    const now = new Date();
+    const storedToken =
+      await this.authRepository.findEmailVerificationTokenWithUser(token);
 
-        if (errors.length > 0 || !email || !password) {
-            throw new BadRequestException(errors)
-        }
-
-        const user = await this.authRepository.findUserByEmail(email)
-
-        if (!user || (user.lockedUntil && user.lockedUntil.getTime() > Date.now())) {
-            await argon2.verify(DUMMY_PASSWORD_HASH, password)
-            throw new UnauthorizedException({
-                code: 'INVALID_CREDENTIALS',
-                message: INVALID_CREDENTIALS_MESSAGE,
-            })
-        }
-
-        const isPasswordValid = await argon2.verify(user.passwordHash, password)
-
-        if (!isPasswordValid) {
-            if (typeof user.failedLoginCount === 'number' || user.lockedUntil) {
-                await this.authRepository.recordFailedLoginAttempt?.({
-                    userId: user.id,
-                    attemptedAt: new Date(),
-                })
-            }
-            throw new UnauthorizedException({
-                code: 'INVALID_CREDENTIALS',
-                message: INVALID_CREDENTIALS_MESSAGE,
-            })
-        }
-        if (typeof user.failedLoginCount === 'number' || user.lockedUntil) {
-            await this.authRepository.clearFailedLoginAttempts?.(user.id)
-        }
-
-        if (!user.emailVerified) {
-            throw new UnauthorizedException({
-                code: 'EMAIL_NOT_VERIFIED',
-                message: EMAIL_NOT_VERIFIED_MESSAGE,
-            })
-        }
-
-        if (user.totpEnabled) {
-            return {
-                type: 'two_factor_required',
-                userId: user.id,
-                sessionVersion: user.sessionVersion,
-            }
-        }
-
-        return {
-            type: 'authenticated',
-            user: mapAuthenticatedSessionUser(user),
-        }
+    if (
+      !storedToken ||
+      storedToken.usedAt !== null ||
+      storedToken.user.emailVerified ||
+      storedToken.expiresAt.getTime() <= now.getTime()
+    ) {
+      throw new BadRequestException({
+        code: "INVALID_EMAIL_VERIFICATION_TOKEN",
+        message: INVALID_EMAIL_VERIFICATION_TOKEN_MESSAGE,
+      });
     }
 
-    async getAuthenticatedUser(userId: string): Promise<AuthenticatedUserResponse> {
-        const user = await this.authRepository.findUserById(userId)
+    const wasVerified =
+      await this.authRepository.consumeVerificationTokensAndMarkEmailVerified({
+        userId: storedToken.userId,
+        verifiedAt: now,
+      });
 
-        if (!user) {
-            throw new UnauthorizedException('Authentication required')
-        }
-
-        return mapRegisteredUser(user)
+    if (!wasVerified) {
+      throw new BadRequestException({
+        code: "INVALID_EMAIL_VERIFICATION_TOKEN",
+        message: INVALID_EMAIL_VERIFICATION_TOKEN_MESSAGE,
+      });
     }
 
-    async updateAuthenticatedUser(
-        userId: string,
-        input: UpdateUserProfileCommand,
-    ): Promise<AuthenticatedUserResponse> {
-        const { name, locale, hideSalaryAmounts, errors } = validateUserProfileInput(input)
+    return {
+      message: EMAIL_VERIFIED_SUCCESS_MESSAGE,
+    };
+  }
 
-        if (
-            errors.length > 0 ||
-            (name === undefined && locale === undefined && hideSalaryAmounts === undefined)
-        ) {
-            throw new BadRequestException(errors)
-        }
+  async login(input: LoginCommand): Promise<LoginServiceResult> {
+    const { email, password, errors } = validateLoginInput(input);
 
-        await this.getAuthenticatedUser(userId)
-
-        const user = await this.authRepository.updateUserProfile({
-            userId,
-            name,
-            ...(locale !== undefined ? { locale } : {}),
-            ...(hideSalaryAmounts !== undefined ? { hideSalaryAmounts } : {}),
-        })
-
-        return mapRegisteredUser(user)
+    if (errors.length > 0 || !email || !password) {
+      throw new BadRequestException(errors);
     }
 
-    async recordSuccessfulLogin(input: AuthAuditEventInput): Promise<void> {
-        await this.authRepository.createUserAuditEvent({
-            action: 'USER_LOGGED_IN',
-            userId: input.userId,
-            metadata: createSessionAuditMetadata(input.ipAddress),
-        })
+    const user = await this.authRepository.findUserByEmail(email);
+
+    if (
+      !user ||
+      (user.lockedUntil && user.lockedUntil.getTime() > Date.now())
+    ) {
+      await argon2.verify(DUMMY_PASSWORD_HASH, password);
+      throw new UnauthorizedException({
+        code: "INVALID_CREDENTIALS",
+        message: INVALID_CREDENTIALS_MESSAGE,
+      });
     }
 
-    async recordSuccessfulLogout(input: AuthAuditEventInput): Promise<void> {
-        await this.authRepository.createUserAuditEvent({
-            action: 'USER_LOGGED_OUT',
-            userId: input.userId,
-            metadata: createSessionAuditMetadata(input.ipAddress),
-        })
+    const isPasswordValid = await argon2.verify(user.passwordHash, password);
+
+    if (!isPasswordValid) {
+      if (typeof user.failedLoginCount === "number" || user.lockedUntil) {
+        await this.authRepository.recordFailedLoginAttempt?.({
+          userId: user.id,
+          attemptedAt: new Date(),
+        });
+      }
+      throw new UnauthorizedException({
+        code: "INVALID_CREDENTIALS",
+        message: INVALID_CREDENTIALS_MESSAGE,
+      });
+    }
+    if (typeof user.failedLoginCount === "number" || user.lockedUntil) {
+      await this.authRepository.clearFailedLoginAttempts?.(user.id);
     }
 
-    async resendVerification(input: ResendVerificationCommand): Promise<AuthActionResponse> {
-        const { email, errors } = validateEmailInput(input)
-
-        if (errors.length > 0 || !email) {
-            throw new BadRequestException(errors)
-        }
-
-        const user = await this.authRepository.findUserByEmail(email)
-
-        if (!user || user.emailVerified) {
-            return {
-                message: EMAIL_VERIFICATION_SENT_MESSAGE,
-            }
-        }
-
-        const verificationTokenPayload = createTokenPayload(EMAIL_VERIFICATION_TOKEN_TTL_MS)
-
-        await this.prisma.$transaction(async (tx) => {
-            await this.authRepository.createVerificationTokenForUser(
-                {
-                    userId: user.id,
-                    verificationToken: verificationTokenPayload.token,
-                    verificationTokenExpiresAt: verificationTokenPayload.expiresAt,
-                },
-                tx,
-            )
-            await this.emailOutbox.enqueue(
-                'verification',
-                user.email,
-                verificationTokenPayload.token,
-                tx,
-            )
-        })
-
-        this.exposeVerificationToken('resend', verificationTokenPayload.token)
-
-        return {
-            message: EMAIL_VERIFICATION_SENT_MESSAGE,
-        }
+    if (!user.emailVerified) {
+      throw new UnauthorizedException({
+        code: "EMAIL_NOT_VERIFIED",
+        message: EMAIL_NOT_VERIFIED_MESSAGE,
+      });
     }
 
-    async forgotPassword(input: ForgotPasswordCommand): Promise<AuthActionResponse> {
-        const { email, errors } = validateEmailInput(input)
-
-        if (errors.length > 0 || !email) {
-            throw new BadRequestException(errors)
-        }
-
-        const user = await this.authRepository.findUserByEmail(email)
-
-        if (!user) {
-            return {
-                message: PASSWORD_RESET_SENT_MESSAGE,
-            }
-        }
-
-        const passwordResetTokenPayload = createTokenPayload(PASSWORD_RESET_TOKEN_TTL_MS)
-
-        await this.prisma.$transaction(async (tx) => {
-            await this.authRepository.createPasswordResetTokenForUser(
-                {
-                    userId: user.id,
-                    passwordResetToken: passwordResetTokenPayload.token,
-                    passwordResetTokenExpiresAt: passwordResetTokenPayload.expiresAt,
-                },
-                tx,
-            )
-            await this.emailOutbox.enqueue(
-                'password_reset',
-                user.email,
-                passwordResetTokenPayload.token,
-                tx,
-            )
-        })
-
-        this.exposePasswordResetToken(passwordResetTokenPayload.token)
-
-        return {
-            message: PASSWORD_RESET_SENT_MESSAGE,
-        }
+    if (user.totpEnabled) {
+      return {
+        type: "two_factor_required",
+        userId: user.id,
+        sessionVersion: user.sessionVersion,
+      };
     }
 
-    async resetPassword(input: ResetPasswordCommand): Promise<AuthActionResponse> {
-        const { token, newPassword, errors } = validateResetPasswordInput(input)
+    return {
+      type: "authenticated",
+      user: mapAuthenticatedSessionUser(user),
+    };
+  }
 
-        if (errors.length > 0 || !token || !newPassword) {
-            throw new BadRequestException(errors)
-        }
+  async getAuthenticatedUser(
+    userId: string,
+  ): Promise<AuthenticatedUserResponse> {
+    const user = await this.authRepository.findUserById(userId);
 
-        const now = new Date()
-        const storedToken = await this.authRepository.findPasswordResetTokenWithUser(token)
-
-        if (
-            !storedToken ||
-            storedToken.usedAt !== null ||
-            storedToken.expiresAt.getTime() <= now.getTime()
-        ) {
-            throw new BadRequestException({
-                code: 'INVALID_PASSWORD_RESET_TOKEN',
-                message: INVALID_PASSWORD_RESET_TOKEN_MESSAGE,
-            })
-        }
-
-        const passwordHash = await argon2.hash(newPassword, {
-            type: argon2.argon2id,
-        })
-
-        const wasReset = await this.authRepository.resetPasswordWithToken({
-            tokenId: storedToken.id,
-            userId: storedToken.userId,
-            passwordHash,
-            resetAt: now,
-        })
-
-        if (!wasReset) {
-            throw new BadRequestException({
-                code: 'INVALID_PASSWORD_RESET_TOKEN',
-                message: INVALID_PASSWORD_RESET_TOKEN_MESSAGE,
-            })
-        }
-
-        return {
-            message: PASSWORD_RESET_SUCCESS_MESSAGE,
-        }
+    if (!user) {
+      throw new UnauthorizedException("Authentication required");
     }
 
-    async changePassword(
-        userId: string,
-        input: ChangePasswordCommand,
-    ): Promise<AuthActionResponse> {
-        const { currentPassword, newPassword, errors } = validateChangePasswordInput(input)
+    return mapRegisteredUser(user);
+  }
 
-        if (errors.length > 0 || !currentPassword || !newPassword) {
-            throw new BadRequestException(errors)
-        }
+  async updateAuthenticatedUser(
+    userId: string,
+    input: UpdateUserProfileCommand,
+  ): Promise<AuthenticatedUserResponse> {
+    const { name, locale, hideSalaryAmounts, errors } =
+      validateUserProfileInput(input);
 
-        const user = await this.authRepository.findUserById(userId)
-
-        if (!user) {
-            throw new UnauthorizedException('Authentication required')
-        }
-
-        const isCurrentPasswordValid = await argon2.verify(user.passwordHash, currentPassword)
-
-        if (!isCurrentPasswordValid) {
-            throw new UnauthorizedException('Current password is incorrect')
-        }
-
-        const passwordHash = await argon2.hash(newPassword, {
-            type: argon2.argon2id,
-        })
-
-        await this.authRepository.changePassword({
-            userId,
-            passwordHash,
-        })
-
-        return {
-            message: PASSWORD_CHANGE_SUCCESS_MESSAGE,
-        }
+    if (
+      errors.length > 0 ||
+      (name === undefined &&
+        locale === undefined &&
+        hideSalaryAmounts === undefined)
+    ) {
+      throw new BadRequestException(errors);
     }
 
-    async verifyCurrentPassword(userId: string, currentPassword: string): Promise<void> {
-        const user = await this.authRepository.findUserById(userId)
-        if (!user) throw new UnauthorizedException('Authentication required')
-        if (!(await argon2.verify(user.passwordHash, currentPassword))) {
-            throw new UnauthorizedException('Current password is incorrect')
-        }
+    await this.getAuthenticatedUser(userId);
+
+    const user = await this.authRepository.updateUserProfile({
+      userId,
+      name,
+      ...(locale !== undefined ? { locale } : {}),
+      ...(hideSalaryAmounts !== undefined ? { hideSalaryAmounts } : {}),
+    });
+
+    return mapRegisteredUser(user);
+  }
+
+  async recordSuccessfulLogin(input: AuthAuditEventInput): Promise<void> {
+    await this.authRepository.createUserAuditEvent({
+      action: "USER_LOGGED_IN",
+      userId: input.userId,
+      metadata: createSessionAuditMetadata(input.ipAddress),
+    });
+  }
+
+  async recordSuccessfulLogout(input: AuthAuditEventInput): Promise<void> {
+    await this.authRepository.createUserAuditEvent({
+      action: "USER_LOGGED_OUT",
+      userId: input.userId,
+      metadata: createSessionAuditMetadata(input.ipAddress),
+    });
+  }
+
+  async resendVerification(
+    input: ResendVerificationCommand,
+  ): Promise<AuthActionResponse> {
+    const { email, errors } = validateEmailInput(input);
+
+    if (errors.length > 0 || !email) {
+      throw new BadRequestException(errors);
     }
 
-    async deleteAuthenticatedUser(userId: string): Promise<AuthActionResponse> {
-        await this.getAuthenticatedUser(userId)
-        await this.authRepository.deleteUserAccount(userId)
+    const user = await this.authRepository.findUserByEmail(email);
 
-        return {
-            message: 'Account deleted successfully',
-        }
+    if (!user || user.emailVerified) {
+      return {
+        message: EMAIL_VERIFICATION_SENT_MESSAGE,
+      };
     }
 
-    private exposeVerificationToken(
-        reason: 'registration' | 'resend',
-        verificationToken: string,
-    ): void {
-        const verificationUrl = this.buildEmailVerificationUrl(verificationToken)
+    const verificationTokenPayload = createTokenPayload(
+      EMAIL_VERIFICATION_TOKEN_TTL_MS,
+    );
 
-        this.exposeSensitiveToken({
-            message: `Email verification token generated for ${reason}`,
-            fullTokenKey: 'verification_token',
-            maskedTokenKey: 'verification_token_last6',
-            token: verificationToken,
-            developmentMetadata: {
-                verification_url: verificationUrl,
-            },
-        })
+    await this.prisma.$transaction(async (tx) => {
+      await this.authRepository.createVerificationTokenForUser(
+        {
+          userId: user.id,
+          verificationToken: verificationTokenPayload.token,
+          verificationTokenExpiresAt: verificationTokenPayload.expiresAt,
+        },
+        tx,
+      );
+      await this.emailOutbox.enqueue(
+        "verification",
+        user.email,
+        verificationTokenPayload.token,
+        tx,
+      );
+    });
+
+    this.exposeVerificationToken("resend", verificationTokenPayload.token);
+
+    return {
+      message: EMAIL_VERIFICATION_SENT_MESSAGE,
+    };
+  }
+
+  async forgotPassword(
+    input: ForgotPasswordCommand,
+  ): Promise<AuthActionResponse> {
+    const { email, errors } = validateEmailInput(input);
+
+    if (errors.length > 0 || !email) {
+      throw new BadRequestException(errors);
     }
 
-    private exposePasswordResetToken(passwordResetToken: string): void {
-        this.exposeSensitiveToken({
-            message: 'Password reset token generated for forgot-password',
-            fullTokenKey: 'password_reset_token',
-            maskedTokenKey: 'password_reset_token_last6',
-            token: passwordResetToken,
-        })
+    const user = await this.authRepository.findUserByEmail(email);
+
+    if (!user) {
+      return {
+        message: PASSWORD_RESET_SENT_MESSAGE,
+      };
     }
 
-    private exposeSensitiveToken(input: {
-        message: string
-        fullTokenKey: string
-        maskedTokenKey: string
-        token: string
-        developmentMetadata?: Record<string, string>
-    }): void {
-        const shouldLogFullToken = this.configService.get<string>('env.nodeEnv') === 'development'
+    const passwordResetTokenPayload = createTokenPayload(
+      PASSWORD_RESET_TOKEN_TTL_MS,
+    );
 
-        if (shouldLogFullToken) {
-            logger.info(input.message, {
-                context_name: AuthService.name,
-                [input.fullTokenKey]: input.token,
-                ...input.developmentMetadata,
-            })
+    await this.prisma.$transaction(async (tx) => {
+      await this.authRepository.createPasswordResetTokenForUser(
+        {
+          userId: user.id,
+          passwordResetToken: passwordResetTokenPayload.token,
+          passwordResetTokenExpiresAt: passwordResetTokenPayload.expiresAt,
+        },
+        tx,
+      );
+      await this.emailOutbox.enqueue(
+        "password_reset",
+        user.email,
+        passwordResetTokenPayload.token,
+        tx,
+      );
+    });
 
-            return
-        }
+    this.exposePasswordResetToken(passwordResetTokenPayload.token);
 
-        logger.info(input.message, {
-            context_name: AuthService.name,
-            [input.maskedTokenKey]: input.token.slice(-6),
-        })
+    return {
+      message: PASSWORD_RESET_SENT_MESSAGE,
+    };
+  }
+
+  async resetPassword(
+    input: ResetPasswordCommand,
+  ): Promise<AuthActionResponse> {
+    const { token, newPassword, errors } = validateResetPasswordInput(input);
+
+    if (errors.length > 0 || !token || !newPassword) {
+      throw new BadRequestException(errors);
     }
 
-    private buildEmailVerificationUrl(token: string): string {
-        const baseUrl = this.configService.get<string>('env.frontendUrl') ?? 'http://localhost:5173'
-        const normalizedBaseUrl = baseUrl.replace(/\/+$/, '')
+    const now = new Date();
+    const storedToken =
+      await this.authRepository.findPasswordResetTokenWithUser(token);
 
-        return `${normalizedBaseUrl}/verify-email?token=${encodeURIComponent(token)}`
+    if (
+      !storedToken ||
+      storedToken.usedAt !== null ||
+      storedToken.expiresAt.getTime() <= now.getTime()
+    ) {
+      throw new BadRequestException({
+        code: "INVALID_PASSWORD_RESET_TOKEN",
+        message: INVALID_PASSWORD_RESET_TOKEN_MESSAGE,
+      });
     }
+
+    const passwordHash = await argon2.hash(newPassword, {
+      type: argon2.argon2id,
+    });
+
+    const wasReset = await this.authRepository.resetPasswordWithToken({
+      tokenId: storedToken.id,
+      userId: storedToken.userId,
+      passwordHash,
+      resetAt: now,
+    });
+
+    if (!wasReset) {
+      throw new BadRequestException({
+        code: "INVALID_PASSWORD_RESET_TOKEN",
+        message: INVALID_PASSWORD_RESET_TOKEN_MESSAGE,
+      });
+    }
+
+    return {
+      message: PASSWORD_RESET_SUCCESS_MESSAGE,
+    };
+  }
+
+  async changePassword(
+    userId: string,
+    input: ChangePasswordCommand,
+  ): Promise<AuthActionResponse> {
+    const { currentPassword, newPassword, errors } =
+      validateChangePasswordInput(input);
+
+    if (errors.length > 0 || !currentPassword || !newPassword) {
+      throw new BadRequestException(errors);
+    }
+
+    const user = await this.authRepository.findUserById(userId);
+
+    if (!user) {
+      throw new UnauthorizedException("Authentication required");
+    }
+
+    const isCurrentPasswordValid = await argon2.verify(
+      user.passwordHash,
+      currentPassword,
+    );
+
+    if (!isCurrentPasswordValid) {
+      throw new UnauthorizedException("Current password is incorrect");
+    }
+
+    const passwordHash = await argon2.hash(newPassword, {
+      type: argon2.argon2id,
+    });
+
+    await this.authRepository.changePassword({
+      userId,
+      passwordHash,
+    });
+
+    return {
+      message: PASSWORD_CHANGE_SUCCESS_MESSAGE,
+    };
+  }
+
+  async verifyCurrentPassword(
+    userId: string,
+    currentPassword: string,
+  ): Promise<void> {
+    const user = await this.authRepository.findUserById(userId);
+    if (!user) throw new UnauthorizedException("Authentication required");
+    if (!(await argon2.verify(user.passwordHash, currentPassword))) {
+      throw new UnauthorizedException("Current password is incorrect");
+    }
+  }
+
+  async deleteAuthenticatedUser(userId: string): Promise<AuthActionResponse> {
+    await this.getAuthenticatedUser(userId);
+    await this.authRepository.deleteUserAccount(userId);
+
+    return {
+      message: "Account deleted successfully",
+    };
+  }
+
+  private exposeVerificationToken(
+    reason: "registration" | "resend",
+    verificationToken: string,
+  ): void {
+    const verificationUrl = this.buildEmailVerificationUrl(verificationToken);
+
+    this.exposeSensitiveToken({
+      message: `Email verification token generated for ${reason}`,
+      fullTokenKey: "verification_token",
+      maskedTokenKey: "verification_token_last6",
+      token: verificationToken,
+      developmentMetadata: {
+        verification_url: verificationUrl,
+      },
+    });
+  }
+
+  private exposePasswordResetToken(passwordResetToken: string): void {
+    this.exposeSensitiveToken({
+      message: "Password reset token generated for forgot-password",
+      fullTokenKey: "password_reset_token",
+      maskedTokenKey: "password_reset_token_last6",
+      token: passwordResetToken,
+    });
+  }
+
+  private exposeSensitiveToken(input: {
+    message: string;
+    fullTokenKey: string;
+    maskedTokenKey: string;
+    token: string;
+    developmentMetadata?: Record<string, string>;
+  }): void {
+    const shouldLogFullToken =
+      this.configService.get<string>("env.nodeEnv") === "development";
+
+    if (shouldLogFullToken) {
+      logger.info(input.message, {
+        context_name: AuthService.name,
+        [input.fullTokenKey]: input.token,
+        ...input.developmentMetadata,
+      });
+
+      return;
+    }
+
+    logger.info(input.message, {
+      context_name: AuthService.name,
+      [input.maskedTokenKey]: input.token.slice(-6),
+    });
+  }
+
+  private buildEmailVerificationUrl(token: string): string {
+    const baseUrl =
+      this.configService.get<string>("env.frontendUrl") ??
+      "http://localhost:5173";
+    const normalizedBaseUrl = baseUrl.replace(/\/+$/, "");
+
+    return `${normalizedBaseUrl}/verify-email?token=${encodeURIComponent(token)}`;
+  }
 }
 
 function createTokenPayload(ttlMs: number): {
-    token: string
-    expiresAt: Date
+  token: string;
+  expiresAt: Date;
 } {
-    return {
-        token: randomBytes(32).toString('hex'),
-        expiresAt: new Date(Date.now() + ttlMs),
-    }
+  return {
+    token: randomBytes(32).toString("hex"),
+    expiresAt: new Date(Date.now() + ttlMs),
+  };
 }
 
 function validateChangePasswordInput(input: ChangePasswordCommand): {
-    currentPassword?: string
-    newPassword?: string
-    errors: string[]
+  currentPassword?: string;
+  newPassword?: string;
+  errors: string[];
 } {
-    const errors: string[] = []
-    let currentPassword: string | undefined
-    let newPassword: string | undefined
+  const errors: string[] = [];
+  let currentPassword: string | undefined;
+  let newPassword: string | undefined;
 
-    if (input.currentPassword.length === 0) {
-        errors.push('Current password is required')
-    } else {
-        currentPassword = input.currentPassword
-    }
+  if (input.currentPassword.length === 0) {
+    errors.push("Current password is required");
+  } else {
+    currentPassword = input.currentPassword;
+  }
 
-    if (input.newPassword.length === 0) {
-        errors.push('New password is required')
-    } else {
-        newPassword = input.newPassword
-        errors.push(...validatePassword(newPassword))
-    }
+  if (input.newPassword.length === 0) {
+    errors.push("New password is required");
+  } else {
+    newPassword = input.newPassword;
+    errors.push(...validatePassword(newPassword));
+  }
 
-    return { currentPassword, newPassword, errors }
+  return { currentPassword, newPassword, errors };
 }
 
 function validateUserProfileInput(input: UpdateUserProfileCommand): {
-    name?: string
-    locale?: 'en' | 'pl'
-    hideSalaryAmounts?: boolean
-    errors: string[]
+  name?: string;
+  locale?: "en" | "pl";
+  hideSalaryAmounts?: boolean;
+  errors: string[];
 } {
-    const errors: string[] = []
-    let name: string | undefined
-    let locale: 'en' | 'pl' | undefined
-    let hideSalaryAmounts: boolean | undefined
+  const errors: string[] = [];
+  let name: string | undefined;
+  let locale: "en" | "pl" | undefined;
+  let hideSalaryAmounts: boolean | undefined;
 
-    if (input.name !== undefined) {
-        name = input.name.trim()
-        if (name.length === 0) errors.push('Name is required')
-        else if (name.length < 2) errors.push('Name must be at least 2 characters long')
-        if (name.length > 100) errors.push('Name must be 100 characters or fewer')
-    }
-    if (input.locale !== undefined) {
-        locale = input.locale
-    }
-    if (input.hideSalaryAmounts !== undefined) {
-        hideSalaryAmounts = input.hideSalaryAmounts
-    }
+  if (input.name !== undefined) {
+    name = input.name.trim();
+    if (name.length === 0) errors.push("Name is required");
+    else if (name.length < 2)
+      errors.push("Name must be at least 2 characters long");
+    if (name.length > 100) errors.push("Name must be 100 characters or fewer");
+  }
+  if (input.locale !== undefined) {
+    locale = input.locale;
+  }
+  if (input.hideSalaryAmounts !== undefined) {
+    hideSalaryAmounts = input.hideSalaryAmounts;
+  }
 
-    return { name, locale, hideSalaryAmounts, errors }
+  return { name, locale, hideSalaryAmounts, errors };
 }
 
-function createSessionAuditMetadata(ipAddress?: string): Record<string, string> {
-    return {
-        auth_strategy: 'SESSION_COOKIE',
-        ...(ipAddress ? { ip_address: ipAddress } : {}),
-    }
+function createSessionAuditMetadata(
+  ipAddress?: string,
+): Record<string, string> {
+  return {
+    auth_strategy: "SESSION_COOKIE",
+    ...(ipAddress ? { ip_address: ipAddress } : {}),
+  };
 }

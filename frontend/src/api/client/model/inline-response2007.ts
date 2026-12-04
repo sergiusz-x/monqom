@@ -13,8 +13,6 @@
  * Do not edit the class manually.
  */
 
-import type { WorkspacesWorkspaceIdCategoriesChildren1 } from "./workspaces-workspace-id-categories-children1";
-
 /**
  *
  * @export
@@ -26,67 +24,47 @@ export interface InlineResponse2007 {
    * @type {string}
    * @memberof InlineResponse2007
    */
-  id: string;
+  category_id: string;
   /**
    *
    * @type {string}
    * @memberof InlineResponse2007
    */
-  name: string;
+  category_name: string;
   /**
    *
    * @type {string}
    * @memberof InlineResponse2007
    */
-  system_key: string | null;
-  /**
-   *
-   * @type {string}
-   * @memberof InlineResponse2007
-   */
-  type: InlineResponse2007TypeEnum;
-  /**
-   *
-   * @type {string}
-   * @memberof InlineResponse2007
-   */
-  icon: string | null;
-  /**
-   *
-   * @type {string}
-   * @memberof InlineResponse2007
-   */
-  parent_id: string | null;
+  category_system_key: string | null;
   /**
    *
    * @type {number}
    * @memberof InlineResponse2007
    */
-  sort_order: number;
+  budget_amount: number | null;
   /**
    *
-   * @type {boolean}
+   * @type {number}
    * @memberof InlineResponse2007
    */
-  is_archived: boolean;
+  limit: number | null;
   /**
    *
-   * @type {string}
+   * @type {number}
    * @memberof InlineResponse2007
    */
-  archived_at: string | null;
+  spent: number;
   /**
    *
-   * @type {Array<WorkspacesWorkspaceIdCategoriesChildren1>}
+   * @type {number}
    * @memberof InlineResponse2007
    */
-  children: Array<WorkspacesWorkspaceIdCategoriesChildren1>;
+  remaining: number | null;
+  /**
+   *
+   * @type {number}
+   * @memberof InlineResponse2007
+   */
+  percentage: number | null;
 }
-
-export const InlineResponse2007TypeEnum = {
-  Expense: "expense",
-  Income: "income",
-} as const;
-
-export type InlineResponse2007TypeEnum =
-  (typeof InlineResponse2007TypeEnum)[keyof typeof InlineResponse2007TypeEnum];

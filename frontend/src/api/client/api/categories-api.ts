@@ -46,7 +46,7 @@ import type { CategoryBodyDto } from "../model";
 // @ts-ignore
 import type { CategoryOrderBodyDto } from "../model";
 // @ts-ignore
-import type { InlineResponse2007 } from "../model";
+import type { InlineResponse2006 } from "../model";
 /**
  * CategoriesApi - axios parameter creator
  * @export
@@ -505,7 +505,7 @@ export const CategoriesApiFp = function (configuration?: Configuration) {
       (
         axios?: AxiosInstance,
         basePath?: string,
-      ) => AxiosPromise<InlineResponse2007>
+      ) => AxiosPromise<InlineResponse2006>
     > {
       const localVarAxiosArgs =
         await localVarAxiosParamCreator.categoriesControllerArchiveCategory(
@@ -535,7 +535,7 @@ export const CategoriesApiFp = function (configuration?: Configuration) {
       (
         axios?: AxiosInstance,
         basePath?: string,
-      ) => AxiosPromise<InlineResponse2007>
+      ) => AxiosPromise<InlineResponse2006>
     > {
       const localVarAxiosArgs =
         await localVarAxiosParamCreator.categoriesControllerCreateCategory(
@@ -569,7 +569,7 @@ export const CategoriesApiFp = function (configuration?: Configuration) {
       (
         axios?: AxiosInstance,
         basePath?: string,
-      ) => AxiosPromise<InlineResponse2007>
+      ) => AxiosPromise<InlineResponse2006>
     > {
       const localVarAxiosArgs =
         await localVarAxiosParamCreator.categoriesControllerGetCategory(
@@ -603,7 +603,7 @@ export const CategoriesApiFp = function (configuration?: Configuration) {
       (
         axios?: AxiosInstance,
         basePath?: string,
-      ) => AxiosPromise<Array<InlineResponse2007>>
+      ) => AxiosPromise<Array<InlineResponse2006>>
     > {
       const localVarAxiosArgs =
         await localVarAxiosParamCreator.categoriesControllerListCategories(
@@ -634,7 +634,7 @@ export const CategoriesApiFp = function (configuration?: Configuration) {
       (
         axios?: AxiosInstance,
         basePath?: string,
-      ) => AxiosPromise<Array<InlineResponse2007>>
+      ) => AxiosPromise<Array<InlineResponse2006>>
     > {
       const localVarAxiosArgs =
         await localVarAxiosParamCreator.categoriesControllerReorderCategories(
@@ -664,7 +664,7 @@ export const CategoriesApiFp = function (configuration?: Configuration) {
       (
         axios?: AxiosInstance,
         basePath?: string,
-      ) => AxiosPromise<InlineResponse2007>
+      ) => AxiosPromise<InlineResponse2006>
     > {
       const localVarAxiosArgs =
         await localVarAxiosParamCreator.categoriesControllerRestoreCategory(
@@ -696,7 +696,7 @@ export const CategoriesApiFp = function (configuration?: Configuration) {
       (
         axios?: AxiosInstance,
         basePath?: string,
-      ) => AxiosPromise<InlineResponse2007>
+      ) => AxiosPromise<InlineResponse2006>
     > {
       const localVarAxiosArgs =
         await localVarAxiosParamCreator.categoriesControllerUpdateCategory(
@@ -737,7 +737,7 @@ export const CategoriesApiFactory = function (
       id: string,
       workspaceId: string,
       options?: any,
-    ): AxiosPromise<InlineResponse2007> {
+    ): AxiosPromise<InlineResponse2006> {
       return localVarFp
         .categoriesControllerArchiveCategory(id, workspaceId, options)
         .then((request) => request(axios, basePath));
@@ -753,7 +753,7 @@ export const CategoriesApiFactory = function (
       workspaceId: string,
       categoryBodyDto: CategoryBodyDto,
       options?: any,
-    ): AxiosPromise<InlineResponse2007> {
+    ): AxiosPromise<InlineResponse2006> {
       return localVarFp
         .categoriesControllerCreateCategory(
           workspaceId,
@@ -777,7 +777,7 @@ export const CategoriesApiFactory = function (
       includeArchived?: boolean,
       type?: "expense" | "income",
       options?: any,
-    ): AxiosPromise<InlineResponse2007> {
+    ): AxiosPromise<InlineResponse2006> {
       return localVarFp
         .categoriesControllerGetCategory(
           id,
@@ -801,7 +801,7 @@ export const CategoriesApiFactory = function (
       includeArchived?: boolean,
       type?: "expense" | "income",
       options?: any,
-    ): AxiosPromise<Array<InlineResponse2007>> {
+    ): AxiosPromise<Array<InlineResponse2006>> {
       return localVarFp
         .categoriesControllerListCategories(
           workspaceId,
@@ -822,7 +822,7 @@ export const CategoriesApiFactory = function (
       workspaceId: string,
       categoryOrderBodyDto: CategoryOrderBodyDto,
       options?: any,
-    ): AxiosPromise<Array<InlineResponse2007>> {
+    ): AxiosPromise<Array<InlineResponse2006>> {
       return localVarFp
         .categoriesControllerReorderCategories(
           workspaceId,
@@ -842,7 +842,7 @@ export const CategoriesApiFactory = function (
       id: string,
       workspaceId: string,
       options?: any,
-    ): AxiosPromise<InlineResponse2007> {
+    ): AxiosPromise<InlineResponse2006> {
       return localVarFp
         .categoriesControllerRestoreCategory(id, workspaceId, options)
         .then((request) => request(axios, basePath));
@@ -860,7 +860,7 @@ export const CategoriesApiFactory = function (
       workspaceId: string,
       categoryBodyDto: CategoryBodyDto,
       options?: any,
-    ): AxiosPromise<InlineResponse2007> {
+    ): AxiosPromise<InlineResponse2006> {
       return localVarFp
         .categoriesControllerUpdateCategory(
           id,

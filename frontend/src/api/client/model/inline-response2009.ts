@@ -13,6 +13,13 @@
  * Do not edit the class manually.
  */
 
+import type { InlineResponse2009CategoryBreakdown } from "./inline-response2009-category-breakdown";
+import type { InlineResponse2009FinancialTrend } from "./inline-response2009-financial-trend";
+import type { InlineResponse2009RecentTransactions } from "./inline-response2009-recent-transactions";
+import type { InlineResponse2009SpendingPace } from "./inline-response2009-spending-pace";
+import type { InlineResponse2009SpendingTrend } from "./inline-response2009-spending-trend";
+import type { InlineResponse2009Summary } from "./inline-response2009-summary";
+
 /**
  *
  * @export
@@ -21,56 +28,38 @@
 export interface InlineResponse2009 {
   /**
    *
-   * @type {string}
+   * @type {InlineResponse2009Summary}
    * @memberof InlineResponse2009
    */
-  id: string;
+  summary: InlineResponse2009Summary;
   /**
    *
-   * @type {string}
+   * @type {InlineResponse2009SpendingPace}
    * @memberof InlineResponse2009
    */
-  workspace_id: string;
+  spending_pace: InlineResponse2009SpendingPace | null;
   /**
    *
-   * @type {string}
+   * @type {InlineResponse2009CategoryBreakdown}
    * @memberof InlineResponse2009
    */
-  category_id: string | null;
+  category_breakdown: InlineResponse2009CategoryBreakdown;
   /**
    *
-   * @type {number}
+   * @type {Array<InlineResponse2009SpendingTrend>}
    * @memberof InlineResponse2009
    */
-  amount: number;
+  spending_trend: Array<InlineResponse2009SpendingTrend>;
   /**
    *
-   * @type {string}
+   * @type {Array<InlineResponse2009FinancialTrend>}
    * @memberof InlineResponse2009
    */
-  currency: string;
+  financial_trend: Array<InlineResponse2009FinancialTrend>;
   /**
    *
-   * @type {number}
+   * @type {Array<InlineResponse2009RecentTransactions>}
    * @memberof InlineResponse2009
    */
-  year: number;
-  /**
-   *
-   * @type {number}
-   * @memberof InlineResponse2009
-   */
-  month: number;
-  /**
-   *
-   * @type {string}
-   * @memberof InlineResponse2009
-   */
-  created_at: string;
-  /**
-   *
-   * @type {string}
-   * @memberof InlineResponse2009
-   */
-  updated_at: string;
+  recent_transactions: Array<InlineResponse2009RecentTransactions>;
 }

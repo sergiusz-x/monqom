@@ -13,12 +13,7 @@
  * Do not edit the class manually.
  */
 
-import type { InlineResponse20010CategoryBreakdown } from "./inline-response20010-category-breakdown";
-import type { InlineResponse20010FinancialTrend } from "./inline-response20010-financial-trend";
-import type { InlineResponse20010RecentTransactions } from "./inline-response20010-recent-transactions";
-import type { InlineResponse20010SpendingPace } from "./inline-response20010-spending-pace";
-import type { InlineResponse20010SpendingTrend } from "./inline-response20010-spending-trend";
-import type { InlineResponse20010Summary } from "./inline-response20010-summary";
+import type { InlineResponse2009RecentTransactions } from "./inline-response2009-recent-transactions";
 
 /**
  *
@@ -28,38 +23,26 @@ import type { InlineResponse20010Summary } from "./inline-response20010-summary"
 export interface InlineResponse20010 {
   /**
    *
-   * @type {InlineResponse20010Summary}
+   * @type {Array<InlineResponse2009RecentTransactions>}
    * @memberof InlineResponse20010
    */
-  summary: InlineResponse20010Summary;
+  data: Array<InlineResponse2009RecentTransactions>;
   /**
    *
-   * @type {InlineResponse20010SpendingPace}
+   * @type {number}
    * @memberof InlineResponse20010
    */
-  spending_pace: InlineResponse20010SpendingPace | null;
+  total: number;
   /**
    *
-   * @type {InlineResponse20010CategoryBreakdown}
+   * @type {number}
    * @memberof InlineResponse20010
    */
-  category_breakdown: InlineResponse20010CategoryBreakdown;
+  limit: number;
   /**
    *
-   * @type {Array<InlineResponse20010SpendingTrend>}
+   * @type {number}
    * @memberof InlineResponse20010
    */
-  spending_trend: Array<InlineResponse20010SpendingTrend>;
-  /**
-   *
-   * @type {Array<InlineResponse20010FinancialTrend>}
-   * @memberof InlineResponse20010
-   */
-  financial_trend: Array<InlineResponse20010FinancialTrend>;
-  /**
-   *
-   * @type {Array<InlineResponse20010RecentTransactions>}
-   * @memberof InlineResponse20010
-   */
-  recent_transactions: Array<InlineResponse20010RecentTransactions>;
+  offset: number;
 }

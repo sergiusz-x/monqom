@@ -24,11 +24,59 @@ export interface InlineResponse2003 {
    * @type {string}
    * @memberof InlineResponse2003
    */
-  message: string;
+  id: string;
   /**
    *
-   * @type {Array<string>}
+   * @type {string}
    * @memberof InlineResponse2003
    */
-  recoveryCodes: Array<string>;
+  email: string;
+  /**
+   *
+   * @type {string}
+   * @memberof InlineResponse2003
+   */
+  name: string;
+  /**
+   *
+   * @type {string}
+   * @memberof InlineResponse2003
+   */
+  locale: string;
+  /**
+   *
+   * @type {boolean}
+   * @memberof InlineResponse2003
+   */
+  hideSalaryAmounts: boolean;
+  /**
+   *
+   * @type {boolean}
+   * @memberof InlineResponse2003
+   */
+  emailVerified: boolean;
+  /**
+   *
+   * @type {boolean}
+   * @memberof InlineResponse2003
+   */
+  totpEnabled: boolean;
+  /**
+   *
+   * @type {string}
+   * @memberof InlineResponse2003
+   */
+  createdAt: string;
+  /**
+   *
+   * @type {string}
+   * @memberof InlineResponse2003
+   */
+  updatedAt: string;
+  /**
+   *
+   * @type {boolean}
+   * @memberof InlineResponse2003
+   */
+  recoveryCodeUsed: boolean;
 }

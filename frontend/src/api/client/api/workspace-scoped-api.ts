@@ -42,7 +42,7 @@ import {
   RequiredError,
 } from "../base";
 // @ts-ignore
-import type { InlineResponse2006 } from "../model";
+import type { InlineResponse2005 } from "../model";
 // @ts-ignore
 import type { UpdateWorkspaceDto } from "../model";
 /**
@@ -190,7 +190,7 @@ export const WorkspaceScopedApiFp = function (configuration?: Configuration) {
       (
         axios?: AxiosInstance,
         basePath?: string,
-      ) => AxiosPromise<InlineResponse2006>
+      ) => AxiosPromise<InlineResponse2005>
     > {
       const localVarAxiosArgs =
         await localVarAxiosParamCreator.workspaceScopedControllerGetWorkspace(
@@ -219,7 +219,7 @@ export const WorkspaceScopedApiFp = function (configuration?: Configuration) {
       (
         axios?: AxiosInstance,
         basePath?: string,
-      ) => AxiosPromise<InlineResponse2006>
+      ) => AxiosPromise<InlineResponse2005>
     > {
       const localVarAxiosArgs =
         await localVarAxiosParamCreator.workspaceScopedControllerUpdateWorkspace(
@@ -257,7 +257,7 @@ export const WorkspaceScopedApiFactory = function (
     workspaceScopedControllerGetWorkspace(
       workspaceId: string,
       options?: any,
-    ): AxiosPromise<InlineResponse2006> {
+    ): AxiosPromise<InlineResponse2005> {
       return localVarFp
         .workspaceScopedControllerGetWorkspace(workspaceId, options)
         .then((request) => request(axios, basePath));
@@ -273,7 +273,7 @@ export const WorkspaceScopedApiFactory = function (
       workspaceId: string,
       updateWorkspaceDto: UpdateWorkspaceDto,
       options?: any,
-    ): AxiosPromise<InlineResponse2006> {
+    ): AxiosPromise<InlineResponse2005> {
       return localVarFp
         .workspaceScopedControllerUpdateWorkspace(
           workspaceId,

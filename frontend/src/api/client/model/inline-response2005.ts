@@ -24,5 +24,68 @@ export interface InlineResponse2005 {
    * @type {string}
    * @memberof InlineResponse2005
    */
-  message: string;
+  id: string;
+  /**
+   *
+   * @type {string}
+   * @memberof InlineResponse2005
+   */
+  name: string;
+  /**
+   *
+   * @type {string}
+   * @memberof InlineResponse2005
+   */
+  type: string;
+  /**
+   *
+   * @type {string}
+   * @memberof InlineResponse2005
+   */
+  timezone: string;
+  /**
+   *
+   * @type {string}
+   * @memberof InlineResponse2005
+   */
+  baseCurrency: string;
+  /**
+   *
+   * @type {string}
+   * @memberof InlineResponse2005
+   */
+  createdAt: string;
+  /**
+   *
+   * @type {string}
+   * @memberof InlineResponse2005
+   */
+  updatedAt: string;
+  /**
+   *
+   * @type {string}
+   * @memberof InlineResponse2005
+   */
+  lastPaymentSourceId?: string | null;
+  /**
+   *
+   * @type {boolean}
+   * @memberof InlineResponse2005
+   */
+  baseCurrencyLocked: boolean;
+  /**
+   *
+   * @type {string}
+   * @memberof InlineResponse2005
+   */
+  role?: InlineResponse2005RoleEnum;
 }
+
+export const InlineResponse2005RoleEnum = {
+  Member: "member",
+  Admin: "admin",
+  Owner: "owner",
+} as const;
+
+export type InlineResponse2005RoleEnum =
+  (typeof InlineResponse2005RoleEnum)[keyof typeof InlineResponse2005RoleEnum];

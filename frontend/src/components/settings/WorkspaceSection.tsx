@@ -32,7 +32,9 @@ interface WorkspaceSectionProps {
   onSaved: (workspace: Partial<WorkspaceInfo>, message: string) => void;
   onRetry: () => void;
 }
-function validateWorkspaceName(name: string): AppTranslationKey | null {
+function validateWorkspaceName(
+  name: string,
+): Extract<AppTranslationKey, `settings.workspaceName${string}`> | null {
   const normalizedName = name.trim();
   if (normalizedName.length < 2) return "settings.workspaceNameShort";
   if (normalizedName.length > 100) return "settings.workspaceNameLong";

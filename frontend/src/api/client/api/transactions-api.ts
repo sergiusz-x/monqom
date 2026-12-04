@@ -44,9 +44,9 @@ import {
 // @ts-ignore
 import type { AssignTransactionCategoryDto } from "../model";
 // @ts-ignore
-import type { InlineResponse20010RecentTransactions } from "../model";
+import type { InlineResponse20010 } from "../model";
 // @ts-ignore
-import type { InlineResponse20011 } from "../model";
+import type { InlineResponse2009RecentTransactions } from "../model";
 // @ts-ignore
 import type { TransactionBodyDto } from "../model";
 /**
@@ -565,7 +565,7 @@ export const TransactionsApiFp = function (configuration?: Configuration) {
       (
         axios?: AxiosInstance,
         basePath?: string,
-      ) => AxiosPromise<InlineResponse20010RecentTransactions>
+      ) => AxiosPromise<InlineResponse2009RecentTransactions>
     > {
       const localVarAxiosArgs =
         await localVarAxiosParamCreator.transactionsControllerCreateTransaction(
@@ -622,7 +622,7 @@ export const TransactionsApiFp = function (configuration?: Configuration) {
       (
         axios?: AxiosInstance,
         basePath?: string,
-      ) => AxiosPromise<InlineResponse20010RecentTransactions>
+      ) => AxiosPromise<InlineResponse2009RecentTransactions>
     > {
       const localVarAxiosArgs =
         await localVarAxiosParamCreator.transactionsControllerGetTransaction(
@@ -685,7 +685,7 @@ export const TransactionsApiFp = function (configuration?: Configuration) {
       (
         axios?: AxiosInstance,
         basePath?: string,
-      ) => AxiosPromise<InlineResponse20011>
+      ) => AxiosPromise<InlineResponse20010>
     > {
       const localVarAxiosArgs =
         await localVarAxiosParamCreator.transactionsControllerListTransactions(
@@ -730,7 +730,7 @@ export const TransactionsApiFp = function (configuration?: Configuration) {
       (
         axios?: AxiosInstance,
         basePath?: string,
-      ) => AxiosPromise<InlineResponse20010RecentTransactions>
+      ) => AxiosPromise<InlineResponse2009RecentTransactions>
     > {
       const localVarAxiosArgs =
         await localVarAxiosParamCreator.transactionsControllerUpdateTransaction(
@@ -794,7 +794,7 @@ export const TransactionsApiFactory = function (
       workspaceId: string,
       transactionBodyDto: TransactionBodyDto,
       options?: any,
-    ): AxiosPromise<InlineResponse20010RecentTransactions> {
+    ): AxiosPromise<InlineResponse2009RecentTransactions> {
       return localVarFp
         .transactionsControllerCreateTransaction(
           workspaceId,
@@ -830,7 +830,7 @@ export const TransactionsApiFactory = function (
       id: string,
       workspaceId: string,
       options?: any,
-    ): AxiosPromise<InlineResponse20010RecentTransactions> {
+    ): AxiosPromise<InlineResponse2009RecentTransactions> {
       return localVarFp
         .transactionsControllerGetTransaction(id, workspaceId, options)
         .then((request) => request(axios, basePath));
@@ -879,7 +879,7 @@ export const TransactionsApiFactory = function (
       limit?: number,
       offset?: number,
       options?: any,
-    ): AxiosPromise<InlineResponse20011> {
+    ): AxiosPromise<InlineResponse20010> {
       return localVarFp
         .transactionsControllerListTransactions(
           workspaceId,
@@ -914,7 +914,7 @@ export const TransactionsApiFactory = function (
       workspaceId: string,
       transactionBodyDto: TransactionBodyDto,
       options?: any,
-    ): AxiosPromise<InlineResponse20010RecentTransactions> {
+    ): AxiosPromise<InlineResponse2009RecentTransactions> {
       return localVarFp
         .transactionsControllerUpdateTransaction(
           id,

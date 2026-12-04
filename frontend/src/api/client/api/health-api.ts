@@ -42,9 +42,7 @@ import {
   RequiredError,
 } from "../base";
 // @ts-ignore
-import type { InlineResponse200 } from "../model";
-// @ts-ignore
-import type { InlineResponse503 } from "../model";
+import type { TerminusHealthCheckResult } from "../model";
 /**
  * HealthApi - axios parameter creator
  * @export
@@ -188,7 +186,7 @@ export const HealthApiFp = function (configuration?: Configuration) {
       (
         axios?: AxiosInstance,
         basePath?: string,
-      ) => AxiosPromise<InlineResponse200>
+      ) => AxiosPromise<TerminusHealthCheckResult>
     > {
       const localVarAxiosArgs =
         await localVarAxiosParamCreator.healthControllerCheckHealth(options);
@@ -258,7 +256,7 @@ export const HealthApiFactory = function (
      */
     healthControllerCheckHealth(
       options?: any,
-    ): AxiosPromise<InlineResponse200> {
+    ): AxiosPromise<TerminusHealthCheckResult> {
       return localVarFp
         .healthControllerCheckHealth(options)
         .then((request) => request(axios, basePath));

@@ -42,11 +42,11 @@ import {
   RequiredError,
 } from "../base";
 // @ts-ignore
-import type { InlineResponse20010 } from "../model";
+import type { InlineResponse2009 } from "../model";
 // @ts-ignore
-import type { InlineResponse20010CategoryBreakdown } from "../model";
+import type { InlineResponse2009CategoryBreakdown } from "../model";
 // @ts-ignore
-import type { InlineResponse20010Summary } from "../model";
+import type { InlineResponse2009Summary } from "../model";
 /**
  * DashboardApi - axios parameter creator
  * @export
@@ -262,7 +262,7 @@ export const DashboardApiFp = function (configuration?: Configuration) {
       (
         axios?: AxiosInstance,
         basePath?: string,
-      ) => AxiosPromise<InlineResponse20010CategoryBreakdown>
+      ) => AxiosPromise<InlineResponse2009CategoryBreakdown>
     > {
       const localVarAxiosArgs =
         await localVarAxiosParamCreator.dashboardControllerGetCategoryBreakdown(
@@ -292,7 +292,7 @@ export const DashboardApiFp = function (configuration?: Configuration) {
       (
         axios?: AxiosInstance,
         basePath?: string,
-      ) => AxiosPromise<InlineResponse20010>
+      ) => AxiosPromise<InlineResponse2009>
     > {
       const localVarAxiosArgs =
         await localVarAxiosParamCreator.dashboardControllerGetOverview(
@@ -322,7 +322,7 @@ export const DashboardApiFp = function (configuration?: Configuration) {
       (
         axios?: AxiosInstance,
         basePath?: string,
-      ) => AxiosPromise<InlineResponse20010Summary>
+      ) => AxiosPromise<InlineResponse2009Summary>
     > {
       const localVarAxiosArgs =
         await localVarAxiosParamCreator.dashboardControllerGetSpendingSummary(
@@ -362,7 +362,7 @@ export const DashboardApiFactory = function (
       month: string,
       workspaceId: string,
       options?: any,
-    ): AxiosPromise<InlineResponse20010CategoryBreakdown> {
+    ): AxiosPromise<InlineResponse2009CategoryBreakdown> {
       return localVarFp
         .dashboardControllerGetCategoryBreakdown(month, workspaceId, options)
         .then((request) => request(axios, basePath));
@@ -378,7 +378,7 @@ export const DashboardApiFactory = function (
       month: string,
       workspaceId: string,
       options?: any,
-    ): AxiosPromise<InlineResponse20010> {
+    ): AxiosPromise<InlineResponse2009> {
       return localVarFp
         .dashboardControllerGetOverview(month, workspaceId, options)
         .then((request) => request(axios, basePath));
@@ -394,7 +394,7 @@ export const DashboardApiFactory = function (
       month: string,
       workspaceId: string,
       options?: any,
-    ): AxiosPromise<InlineResponse20010Summary> {
+    ): AxiosPromise<InlineResponse2009Summary> {
       return localVarFp
         .dashboardControllerGetSpendingSummary(month, workspaceId, options)
         .then((request) => request(axios, basePath));

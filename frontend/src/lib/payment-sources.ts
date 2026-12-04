@@ -10,7 +10,10 @@ export const PAYMENT_SOURCE_TYPES: readonly PaymentSourceType[] = [
   "other",
 ];
 
-const PAYMENT_SOURCE_TYPE_KEYS: Record<PaymentSourceType, AppTranslationKey> = {
+const PAYMENT_SOURCE_TYPE_KEYS: Record<
+  PaymentSourceType,
+  Extract<AppTranslationKey, `paymentSources.types.${string}`>
+> = {
   cash: "paymentSources.types.cash",
   bank: "paymentSources.types.bank",
   debit_card: "paymentSources.types.debit_card",

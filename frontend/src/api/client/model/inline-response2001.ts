@@ -24,5 +24,17 @@ export interface InlineResponse2001 {
    * @type {string}
    * @memberof InlineResponse2001
    */
-  csrfToken: string;
+  secret: string;
+  /**
+   *
+   * @type {string}
+   * @memberof InlineResponse2001
+   */
+  otpauthUri: string;
+  /**
+   *
+   * @type {string}
+   * @memberof InlineResponse2001
+   */
+  qrCodeDataUrl: string;
 }

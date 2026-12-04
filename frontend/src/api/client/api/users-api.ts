@@ -42,7 +42,7 @@ import {
   RequiredError,
 } from "../base";
 // @ts-ignore
-import type { InlineResponse2005 } from "../model";
+import type { InlineResponse2004 } from "../model";
 // @ts-ignore
 import type { InlineResponse201 } from "../model";
 // @ts-ignore
@@ -167,7 +167,7 @@ export const UsersApiFp = function (configuration?: Configuration) {
       (
         axios?: AxiosInstance,
         basePath?: string,
-      ) => AxiosPromise<InlineResponse2005>
+      ) => AxiosPromise<InlineResponse2004>
     > {
       const localVarAxiosArgs =
         await localVarAxiosParamCreator.usersControllerDeleteMe(options);
@@ -224,7 +224,7 @@ export const UsersApiFactory = function (
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    usersControllerDeleteMe(options?: any): AxiosPromise<InlineResponse2005> {
+    usersControllerDeleteMe(options?: any): AxiosPromise<InlineResponse2004> {
       return localVarFp
         .usersControllerDeleteMe(options)
         .then((request) => request(axios, basePath));

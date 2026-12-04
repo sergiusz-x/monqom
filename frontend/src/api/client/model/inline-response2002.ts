@@ -24,17 +24,11 @@ export interface InlineResponse2002 {
    * @type {string}
    * @memberof InlineResponse2002
    */
-  secret: string;
+  message: string;
   /**
    *
-   * @type {string}
+   * @type {Array<string>}
    * @memberof InlineResponse2002
    */
-  otpauthUri: string;
-  /**
-   *
-   * @type {string}
-   * @memberof InlineResponse2002
-   */
-  qrCodeDataUrl: string;
+  recoveryCodes: Array<string>;
 }

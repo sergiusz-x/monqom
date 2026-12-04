@@ -24,23 +24,5 @@ export interface InlineResponse200 {
    * @type {string}
    * @memberof InlineResponse200
    */
-  status?: string;
-  /**
-   *
-   * @type {{ [key: string]: { [key: string]: object; }; }}
-   * @memberof InlineResponse200
-   */
-  info?: { [key: string]: { [key: string]: object } } | null;
-  /**
-   *
-   * @type {{ [key: string]: { [key: string]: object; }; }}
-   * @memberof InlineResponse200
-   */
-  error?: { [key: string]: { [key: string]: object } } | null;
-  /**
-   *
-   * @type {{ [key: string]: { [key: string]: object; }; }}
-   * @memberof InlineResponse200
-   */
-  details?: { [key: string]: { [key: string]: object } };
+  csrfToken: string;
 }

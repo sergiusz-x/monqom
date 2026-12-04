@@ -1,5 +1,5 @@
-import { createHash } from 'crypto'
+import { createHash } from "crypto";
 
 export function emailRecipientHash(email: string): string {
-    return createHash('sha256').update(email.trim().toLowerCase()).digest('hex')
+  return createHash("sha256").update(email.trim().toLowerCase()).digest("hex");
 }
