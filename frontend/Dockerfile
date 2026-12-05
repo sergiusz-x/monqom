@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-FROM node:26-alpine AS build
+FROM node:24-alpine AS build
 WORKDIR /app
 RUN npm install --global corepack@0.36.0 && corepack enable pnpm
 COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
@@ -13,7 +13,7 @@ ENV VITE_TURNSTILE_SITE_KEY=$VITE_TURNSTILE_SITE_KEY
 WORKDIR /app/frontend
 RUN pnpm run build
 
-FROM node:26-alpine AS release
+FROM node:24-alpine AS release
 RUN apk add --no-cache git
 WORKDIR /repo
 ARG APP_VERSION

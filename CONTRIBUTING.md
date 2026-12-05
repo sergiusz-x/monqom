@@ -2,7 +2,7 @@
 
 ## Setup
 
-Use Node.js 26 LTS, pnpm 9.15.9 (via Corepack), and Docker with Compose v2. Clone the
+Use Node.js 24 LTS, pnpm 12.26.0 (via Corepack), and Docker with Compose v2. Clone the
 repository, then create a local-only configuration:
 
 ```sh

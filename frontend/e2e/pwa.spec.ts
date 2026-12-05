@@ -3,7 +3,16 @@ import { expect, test } from "@playwright/test";
 test("exposes installable PWA metadata and a service worker", async ({
   page,
 }) => {
+  await page.addInitScript(() => localStorage.setItem("monqom-language", "en"));
+  await page.route("**/api/v1/auth/me", (route) =>
+    route.fulfill({ status: 401, json: { message: "Unauthorized" } }),
+  );
   await page.goto("/");
+  await expect(
+    page.getByRole("heading", {
+      name: "Your spending and budgets, all in one place.",
+    }),
+  ).toBeVisible();
 
   const manifestResponse = await page.request.get("/manifest.webmanifest");
   expect(manifestResponse.ok()).toBe(true);

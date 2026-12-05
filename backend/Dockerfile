@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-FROM node:26-alpine AS dependencies
+FROM node:24-alpine AS dependencies
 WORKDIR /app
 ENV CI=true
 RUN npm install --global corepack@0.36.0 && corepack enable pnpm
@@ -29,7 +29,7 @@ COPY packages/ui ./packages/ui
 WORKDIR /app/backend
 RUN pnpm run build
 
-FROM node:26-alpine AS release
+FROM node:24-alpine AS release
 RUN apk upgrade --no-cache && apk add --no-cache git
 WORKDIR /repo
 ARG APP_VERSION
@@ -46,7 +46,7 @@ RUN --mount=type=bind,source=.git,target=/repo/.git,readonly \
     fi; \
     printf "APP_VERSION='%s'\nGIT_SHA='%s'\n" "$version" "$sha" > /release.env
 
-FROM node:26-alpine AS runtime
+FROM node:24-alpine AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
 RUN apk upgrade --no-cache \
@@ -67,7 +67,7 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 CMD node 
 WORKDIR /app/backend
 CMD ["sh", "-c", "set -a; . ./release.env; set +a; exec node dist/main"]
 
-FROM node:26-alpine AS migration
+FROM node:24-alpine AS migration
 WORKDIR /app/backend
 ENV NODE_ENV=production
 RUN apk upgrade --no-cache \
