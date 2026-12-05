@@ -2,6 +2,8 @@
 
 After CI succeeds on a push to `main`, semantic-release publishes a version when the commits
 require one. Release tags are immutable; publish a new version instead of moving a tag.
+When squashing a PR, use a `fix` or `feat` commit type when its changes need a release,
+including security updates and runtime fixes, even if the PR also contains tooling work.
 
 1. CI is green for the exact release commit, including the authenticated production-container journey.
 2. The release commit has an exact v* tag; production images derive the version and SHA from that checkout.
