@@ -2,6 +2,9 @@ import { expect, test } from "@playwright/test";
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("monqom-language", "en"));
+  await page.route("**/api/v1/auth/me", (route) =>
+    route.fulfill({ status: 401, json: { message: "Unauthorized" } }),
+  );
 });
 
 test("opens public authentication journeys from the landing page", async ({

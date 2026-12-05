@@ -1,6 +1,8 @@
 # Node
 node_modules/
 .pnpm-store/
+.turbo/
+worktrees/
 .cache/openapi-generator/
 
 # Environmental variables

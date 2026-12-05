@@ -24,23 +24,24 @@ export interface InlineResponse200 {
    * @type {string}
    * @memberof InlineResponse200
    */
-  status?: string;
+  status: InlineResponse200StatusEnum;
   /**
-   *
-   * @type {{ [key: string]: { [key: string]: object; }; }}
+   * Process uptime in seconds
+   * @type {number}
    * @memberof InlineResponse200
    */
-  info?: { [key: string]: { [key: string]: object } } | null;
+  uptime: number;
   /**
    *
-   * @type {{ [key: string]: { [key: string]: object; }; }}
+   * @type {string}
    * @memberof InlineResponse200
    */
-  error?: { [key: string]: { [key: string]: object } } | null;
-  /**
-   *
-   * @type {{ [key: string]: { [key: string]: object; }; }}
-   * @memberof InlineResponse200
-   */
-  details?: { [key: string]: { [key: string]: object } };
+  version: string;
 }
+
+export const InlineResponse200StatusEnum = {
+  Healthy: "healthy",
+} as const;
+
+export type InlineResponse200StatusEnum =
+  (typeof InlineResponse200StatusEnum)[keyof typeof InlineResponse200StatusEnum];

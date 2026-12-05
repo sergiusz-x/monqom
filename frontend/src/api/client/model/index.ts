@@ -41,7 +41,6 @@ export * from "./inline-response2009";
 export * from "./inline-response201";
 export * from "./inline-response2011";
 export * from "./inline-response400";
-export * from "./inline-response503";
 export * from "./integration-creator-response-dto";
 export * from "./integration-credential-response-dto";
 export * from "./integration-response-dto";

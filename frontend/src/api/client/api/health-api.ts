@@ -43,8 +43,6 @@ import {
 } from "../base";
 // @ts-ignore
 import type { InlineResponse200 } from "../model";
-// @ts-ignore
-import type { InlineResponse503 } from "../model";
 /**
  * HealthApi - axios parameter creator
  * @export

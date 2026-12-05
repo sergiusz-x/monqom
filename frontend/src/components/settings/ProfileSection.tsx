@@ -17,7 +17,9 @@ interface ProfileSectionProps {
   setUser: (user: User | null) => void;
   onSaved: (message: string) => void;
 }
-function validateDisplayName(name: string): AppTranslationKey | null {
+function validateDisplayName(
+  name: string,
+): Extract<AppTranslationKey, `settings.displayName${string}`> | null {
   const normalizedName = name.trim();
   if (normalizedName.length === 0) return "settings.displayNameRequired";
   if (normalizedName.length < 2) return "settings.displayNameShort";

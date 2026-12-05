@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
-FROM node:22-alpine AS build
+FROM node:24-alpine AS build
 WORKDIR /app
-RUN corepack enable pnpm
+RUN npm install --global corepack@0.36.0 && corepack enable pnpm
 COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
 COPY frontend/package.json ./frontend/
 COPY packages/ui/package.json ./packages/ui/
@@ -13,7 +13,7 @@ ENV VITE_TURNSTILE_SITE_KEY=$VITE_TURNSTILE_SITE_KEY
 WORKDIR /app/frontend
 RUN pnpm run build
 
-FROM node:22-alpine AS release
+FROM node:24-alpine AS release
 RUN apk add --no-cache git
 WORKDIR /repo
 ARG APP_VERSION
@@ -30,7 +30,7 @@ RUN --mount=type=bind,source=.git,target=/repo/.git,readonly \
     fi; \
     printf '{"version":"%s","sha":"%s"}\n' "$version" "$sha" > /version.json
 
-FROM nginxinc/nginx-unprivileged:1.29.8-alpine@sha256:0c79d56aee561a1d81c63f00eee5fb5fe29279560cdc55e91425133104c7fbe6
+FROM ghcr.io/nginx/nginx-unprivileged:1.30.8-alpine@sha256:00dd7b9d89a7683b2681184cbaa9535aa98d93d3a138ddd9ad323a16f000e35c
 USER root
 RUN apk upgrade --no-cache
 COPY frontend/nginx.conf /etc/nginx/conf.d/default.conf

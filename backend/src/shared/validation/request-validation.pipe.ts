@@ -1,10 +1,10 @@
-import { ValidationPipe } from '@nestjs/common'
+import { ValidationPipe } from "@nestjs/common";
 
 export function createRequestValidationPipe(): ValidationPipe {
-    return new ValidationPipe({
-        transform: true,
-        whitelist: true,
-        forbidNonWhitelisted: true,
-        forbidUnknownValues: true,
-    })
+  return new ValidationPipe({
+    transform: true,
+    whitelist: true,
+    forbidNonWhitelisted: true,
+    forbidUnknownValues: true,
+  });
 }

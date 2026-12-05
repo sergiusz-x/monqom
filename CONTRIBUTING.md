@@ -2,10 +2,11 @@
 
 ## Setup
 
-Use Node.js 22, pnpm 9.15.9 (via Corepack), and Docker with Compose v2. Clone the
+Use Node.js 24 LTS, pnpm 12.26.0 (via Corepack), and Docker with Compose v2. Clone the
 repository, then create a local-only configuration:
 
 ```sh
+npm install --global corepack@0.36.0
 corepack enable
 pnpm install --frozen-lockfile
 cp .env.example .env
@@ -19,10 +20,16 @@ Stopping the stack keeps its database volume; `down --volumes` deletes it.
 
 ## Checks
 
+The frontend, backend, and shared UI use TypeScript 6 and ESLint 10 with
+typescript-eslint 8. Prettier 3 uses the shared root configuration (default
+formatting with the existing line-ending style). Keep toolchain versions
+compatible across packages; verify peer-dependency support before upgrading.
+
 Run the checks relevant to your change from the repository root:
 
 ```sh
 pnpm run lint
+pnpm run format:check
 pnpm run typecheck
 pnpm run test
 pnpm run build
