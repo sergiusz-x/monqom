@@ -44,11 +44,11 @@ import {
 // @ts-ignore
 import type { ExternalTransactionBodyDto } from "../model";
 // @ts-ignore
-import type { InlineResponse20013 } from "../model";
-// @ts-ignore
 import type { InlineResponse20014 } from "../model";
 // @ts-ignore
 import type { InlineResponse20015 } from "../model";
+// @ts-ignore
+import type { InlineResponse20016 } from "../model";
 // @ts-ignore
 import type { InlineResponse2011 } from "../model";
 // @ts-ignore
@@ -480,7 +480,7 @@ export const ExternalTransactionsApiFp = function (
       (
         axios?: AxiosInstance,
         basePath?: string,
-      ) => AxiosPromise<Array<InlineResponse20014>>
+      ) => AxiosPromise<Array<InlineResponse20015>>
     > {
       const localVarAxiosArgs =
         await localVarAxiosParamCreator.externalCategories(
@@ -512,7 +512,7 @@ export const ExternalTransactionsApiFp = function (
       (
         axios?: AxiosInstance,
         basePath?: string,
-      ) => AxiosPromise<InlineResponse20013>
+      ) => AxiosPromise<InlineResponse20014>
     > {
       const localVarAxiosArgs = await localVarAxiosParamCreator.externalCreate(
         workspaceId,
@@ -604,7 +604,7 @@ export const ExternalTransactionsApiFp = function (
       (
         axios?: AxiosInstance,
         basePath?: string,
-      ) => AxiosPromise<Array<InlineResponse20015>>
+      ) => AxiosPromise<Array<InlineResponse20016>>
     > {
       const localVarAxiosArgs =
         await localVarAxiosParamCreator.externalPaymentSources(
@@ -681,7 +681,7 @@ export const ExternalTransactionsApiFactory = function (
     externalCategories(
       workspaceId: string,
       options?: any,
-    ): AxiosPromise<Array<InlineResponse20014>> {
+    ): AxiosPromise<Array<InlineResponse20015>> {
       return localVarFp
         .externalCategories(workspaceId, options)
         .then((request) => request(axios, basePath));
@@ -700,7 +700,7 @@ export const ExternalTransactionsApiFactory = function (
       externalTransactionBodyDto: ExternalTransactionBodyDto,
       idempotencyKey?: string,
       options?: any,
-    ): AxiosPromise<InlineResponse20013> {
+    ): AxiosPromise<InlineResponse20014> {
       return localVarFp
         .externalCreate(
           workspaceId,
@@ -764,7 +764,7 @@ export const ExternalTransactionsApiFactory = function (
     externalPaymentSources(
       workspaceId: string,
       options?: any,
-    ): AxiosPromise<Array<InlineResponse20015>> {
+    ): AxiosPromise<Array<InlineResponse20016>> {
       return localVarFp
         .externalPaymentSources(workspaceId, options)
         .then((request) => request(axios, basePath));

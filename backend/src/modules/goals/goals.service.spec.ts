@@ -1,5 +1,7 @@
-import { ConflictException } from "@nestjs/common";
+import { BadRequestException, ConflictException } from "@nestjs/common";
 import { GoalsService } from "./goals.service";
+import { UpdateGoalDto } from "./goals.dto";
+import { createRequestValidationPipe } from "../../shared/validation/request-validation.pipe";
 
 describe("GoalsService", () => {
   const workspaceService = {
@@ -17,6 +19,25 @@ describe("GoalsService", () => {
   });
 
   afterEach(() => jest.useRealTimers());
+
+  it("rejects an empty update after request transformation without writing or auditing", async () => {
+    const prisma = { $transaction: jest.fn() };
+    const service = new GoalsService(
+      prisma as never,
+      workspaceService as never,
+      auditService as never,
+    );
+    const body = await createRequestValidationPipe().transform(
+      {},
+      { type: "body", metatype: UpdateGoalDto },
+    );
+
+    await expect(
+      service.update("workspace-1", "user-1", "goal-1", body),
+    ).rejects.toBeInstanceOf(BadRequestException);
+    expect(prisma.$transaction).not.toHaveBeenCalled();
+    expect(auditService.record).not.toHaveBeenCalled();
+  });
 
   it("scopes list queries to the requested workspace and hides archives by default", async () => {
     const prisma = {

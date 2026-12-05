@@ -44,9 +44,9 @@ import {
 // @ts-ignore
 import type { BudgetBodyDto } from "../model";
 // @ts-ignore
-import type { InlineResponse2007 } from "../model";
-// @ts-ignore
 import type { InlineResponse2008 } from "../model";
+// @ts-ignore
+import type { InlineResponse2009 } from "../model";
 /**
  * BudgetsApi - axios parameter creator
  * @export
@@ -527,7 +527,7 @@ export const BudgetsApiFp = function (configuration?: Configuration) {
       (
         axios?: AxiosInstance,
         basePath?: string,
-      ) => AxiosPromise<InlineResponse2008>
+      ) => AxiosPromise<InlineResponse2009>
     > {
       const localVarAxiosArgs =
         await localVarAxiosParamCreator.budgetsControllerCreateBudget(
@@ -584,7 +584,7 @@ export const BudgetsApiFp = function (configuration?: Configuration) {
       (
         axios?: AxiosInstance,
         basePath?: string,
-      ) => AxiosPromise<Array<InlineResponse2007>>
+      ) => AxiosPromise<Array<InlineResponse2008>>
     > {
       const localVarAxiosArgs =
         await localVarAxiosParamCreator.budgetsControllerListBudgetProgress(
@@ -616,7 +616,7 @@ export const BudgetsApiFp = function (configuration?: Configuration) {
       (
         axios?: AxiosInstance,
         basePath?: string,
-      ) => AxiosPromise<Array<InlineResponse2008>>
+      ) => AxiosPromise<Array<InlineResponse2009>>
     > {
       const localVarAxiosArgs =
         await localVarAxiosParamCreator.budgetsControllerListBudgets(
@@ -706,7 +706,7 @@ export const BudgetsApiFp = function (configuration?: Configuration) {
       (
         axios?: AxiosInstance,
         basePath?: string,
-      ) => AxiosPromise<InlineResponse2008>
+      ) => AxiosPromise<InlineResponse2009>
     > {
       const localVarAxiosArgs =
         await localVarAxiosParamCreator.budgetsControllerUpdateBudget(
@@ -747,7 +747,7 @@ export const BudgetsApiFactory = function (
       workspaceId: string,
       budgetBodyDto: BudgetBodyDto,
       options?: any,
-    ): AxiosPromise<InlineResponse2008> {
+    ): AxiosPromise<InlineResponse2009> {
       return localVarFp
         .budgetsControllerCreateBudget(workspaceId, budgetBodyDto, options)
         .then((request) => request(axios, basePath));
@@ -779,7 +779,7 @@ export const BudgetsApiFactory = function (
       month: string,
       workspaceId: string,
       options?: any,
-    ): AxiosPromise<Array<InlineResponse2007>> {
+    ): AxiosPromise<Array<InlineResponse2008>> {
       return localVarFp
         .budgetsControllerListBudgetProgress(month, workspaceId, options)
         .then((request) => request(axios, basePath));
@@ -797,7 +797,7 @@ export const BudgetsApiFactory = function (
       month: number,
       workspaceId: string,
       options?: any,
-    ): AxiosPromise<Array<InlineResponse2008>> {
+    ): AxiosPromise<Array<InlineResponse2009>> {
       return localVarFp
         .budgetsControllerListBudgets(year, month, workspaceId, options)
         .then((request) => request(axios, basePath));
@@ -858,7 +858,7 @@ export const BudgetsApiFactory = function (
       workspaceId: string,
       budgetBodyDto: BudgetBodyDto,
       options?: any,
-    ): AxiosPromise<InlineResponse2008> {
+    ): AxiosPromise<InlineResponse2009> {
       return localVarFp
         .budgetsControllerUpdateBudget(id, workspaceId, budgetBodyDto, options)
         .then((request) => request(axios, basePath));

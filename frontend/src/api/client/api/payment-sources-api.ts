@@ -42,7 +42,7 @@ import {
   RequiredError,
 } from "../base";
 // @ts-ignore
-import type { InlineResponse20011 } from "../model";
+import type { InlineResponse20012 } from "../model";
 // @ts-ignore
 import type { PaymentSourceBodyDto } from "../model";
 /**
@@ -389,7 +389,7 @@ export const PaymentSourcesApiFp = function (configuration?: Configuration) {
       (
         axios?: AxiosInstance,
         basePath?: string,
-      ) => AxiosPromise<InlineResponse20011>
+      ) => AxiosPromise<InlineResponse20012>
     > {
       const localVarAxiosArgs =
         await localVarAxiosParamCreator.paymentSourcesControllerArchivePaymentSource(
@@ -419,7 +419,7 @@ export const PaymentSourcesApiFp = function (configuration?: Configuration) {
       (
         axios?: AxiosInstance,
         basePath?: string,
-      ) => AxiosPromise<InlineResponse20011>
+      ) => AxiosPromise<InlineResponse20012>
     > {
       const localVarAxiosArgs =
         await localVarAxiosParamCreator.paymentSourcesControllerCreatePaymentSource(
@@ -449,7 +449,7 @@ export const PaymentSourcesApiFp = function (configuration?: Configuration) {
       (
         axios?: AxiosInstance,
         basePath?: string,
-      ) => AxiosPromise<Array<InlineResponse20011>>
+      ) => AxiosPromise<Array<InlineResponse20012>>
     > {
       const localVarAxiosArgs =
         await localVarAxiosParamCreator.paymentSourcesControllerListPaymentSources(
@@ -479,7 +479,7 @@ export const PaymentSourcesApiFp = function (configuration?: Configuration) {
       (
         axios?: AxiosInstance,
         basePath?: string,
-      ) => AxiosPromise<InlineResponse20011>
+      ) => AxiosPromise<InlineResponse20012>
     > {
       const localVarAxiosArgs =
         await localVarAxiosParamCreator.paymentSourcesControllerRestorePaymentSource(
@@ -511,7 +511,7 @@ export const PaymentSourcesApiFp = function (configuration?: Configuration) {
       (
         axios?: AxiosInstance,
         basePath?: string,
-      ) => AxiosPromise<InlineResponse20011>
+      ) => AxiosPromise<InlineResponse20012>
     > {
       const localVarAxiosArgs =
         await localVarAxiosParamCreator.paymentSourcesControllerUpdatePaymentSource(
@@ -552,7 +552,7 @@ export const PaymentSourcesApiFactory = function (
       id: string,
       workspaceId: string,
       options?: any,
-    ): AxiosPromise<InlineResponse20011> {
+    ): AxiosPromise<InlineResponse20012> {
       return localVarFp
         .paymentSourcesControllerArchivePaymentSource(id, workspaceId, options)
         .then((request) => request(axios, basePath));
@@ -568,7 +568,7 @@ export const PaymentSourcesApiFactory = function (
       workspaceId: string,
       paymentSourceBodyDto: PaymentSourceBodyDto,
       options?: any,
-    ): AxiosPromise<InlineResponse20011> {
+    ): AxiosPromise<InlineResponse20012> {
       return localVarFp
         .paymentSourcesControllerCreatePaymentSource(
           workspaceId,
@@ -588,7 +588,7 @@ export const PaymentSourcesApiFactory = function (
       workspaceId: string,
       includeArchived?: boolean,
       options?: any,
-    ): AxiosPromise<Array<InlineResponse20011>> {
+    ): AxiosPromise<Array<InlineResponse20012>> {
       return localVarFp
         .paymentSourcesControllerListPaymentSources(
           workspaceId,
@@ -608,7 +608,7 @@ export const PaymentSourcesApiFactory = function (
       id: string,
       workspaceId: string,
       options?: any,
-    ): AxiosPromise<InlineResponse20011> {
+    ): AxiosPromise<InlineResponse20012> {
       return localVarFp
         .paymentSourcesControllerRestorePaymentSource(id, workspaceId, options)
         .then((request) => request(axios, basePath));
@@ -626,7 +626,7 @@ export const PaymentSourcesApiFactory = function (
       workspaceId: string,
       paymentSourceBodyDto: PaymentSourceBodyDto,
       options?: any,
-    ): AxiosPromise<InlineResponse20011> {
+    ): AxiosPromise<InlineResponse20012> {
       return localVarFp
         .paymentSourcesControllerUpdatePaymentSource(
           id,

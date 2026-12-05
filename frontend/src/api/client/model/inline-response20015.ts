@@ -43,4 +43,28 @@ export interface InlineResponse20015 {
    * @memberof InlineResponse20015
    */
   system_key: string | null;
+  /**
+   *
+   * @type {string}
+   * @memberof InlineResponse20015
+   */
+  parent_id: string | null;
+  /**
+   *
+   * @type {string}
+   * @memberof InlineResponse20015
+   */
+  icon: string | null;
+  /**
+   *
+   * @type {string}
+   * @memberof InlineResponse20015
+   */
+  color: string | null;
+  /**
+   *
+   * @type {number}
+   * @memberof InlineResponse20015
+   */
+  sort_order: number;
 }

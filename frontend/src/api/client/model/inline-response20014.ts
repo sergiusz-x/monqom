@@ -24,47 +24,18 @@ export interface InlineResponse20014 {
    * @type {string}
    * @memberof InlineResponse20014
    */
-  id: string;
+  status: InlineResponse20014StatusEnum;
   /**
    *
    * @type {string}
    * @memberof InlineResponse20014
    */
-  name: string;
-  /**
-   *
-   * @type {string}
-   * @memberof InlineResponse20014
-   */
-  type: string;
-  /**
-   *
-   * @type {string}
-   * @memberof InlineResponse20014
-   */
-  system_key: string | null;
-  /**
-   *
-   * @type {string}
-   * @memberof InlineResponse20014
-   */
-  parent_id: string | null;
-  /**
-   *
-   * @type {string}
-   * @memberof InlineResponse20014
-   */
-  icon: string | null;
-  /**
-   *
-   * @type {string}
-   * @memberof InlineResponse20014
-   */
-  color: string | null;
-  /**
-   *
-   * @type {number}
-   * @memberof InlineResponse20014
-   */
-  sort_order: number;
+  external_id: string;
 }
+
+export const InlineResponse20014StatusEnum = {
+  AlreadyExists: "already_exists",
+} as const;
+
+export type InlineResponse20014StatusEnum =
+  (typeof InlineResponse20014StatusEnum)[keyof typeof InlineResponse20014StatusEnum];

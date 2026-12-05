@@ -24,5 +24,24 @@ export interface InlineResponse200 {
    * @type {string}
    * @memberof InlineResponse200
    */
-  csrfToken: string;
+  status: InlineResponse200StatusEnum;
+  /**
+   * Process uptime in seconds
+   * @type {number}
+   * @memberof InlineResponse200
+   */
+  uptime: number;
+  /**
+   *
+   * @type {string}
+   * @memberof InlineResponse200
+   */
+  version: string;
 }
+
+export const InlineResponse200StatusEnum = {
+  Healthy: "healthy",
+} as const;
+
+export type InlineResponse200StatusEnum =
+  (typeof InlineResponse200StatusEnum)[keyof typeof InlineResponse200StatusEnum];

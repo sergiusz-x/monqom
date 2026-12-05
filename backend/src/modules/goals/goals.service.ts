@@ -99,7 +99,7 @@ export class GoalsService {
     goalId: string,
     body: UpdateGoalDto,
   ) {
-    if (Object.keys(body).length === 0)
+    if (Object.values(body).every((value) => value === undefined))
       throw new BadRequestException("At least one field is required");
     const context = await this.context(workspaceId);
     const goal = await this.runSerializable(async (tx) => {

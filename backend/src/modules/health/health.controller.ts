@@ -1,5 +1,5 @@
 import { Controller, Get, ServiceUnavailableException } from "@nestjs/common";
-import { HealthCheck, HealthCheckService } from "@nestjs/terminus";
+import { ApiOkResponse } from "@nestjs/swagger";
 import { ConfigService } from "@nestjs/config";
 import { PrismaService } from "../../shared/database/prisma.service";
 import type { RuntimeConfig } from "../../config/env";
@@ -7,13 +7,23 @@ import type { RuntimeConfig } from "../../config/env";
 @Controller()
 export class HealthController {
   constructor(
-    private health: HealthCheckService,
     private readonly prisma: PrismaService,
     private readonly configService: ConfigService,
   ) {}
 
   @Get("health")
-  @HealthCheck()
+  @ApiOkResponse({
+    description: "The application is running",
+    schema: {
+      type: "object",
+      required: ["status", "uptime", "version"],
+      properties: {
+        status: { type: "string", enum: ["healthy"] },
+        uptime: { type: "number", description: "Process uptime in seconds" },
+        version: { type: "string" },
+      },
+    },
+  })
   checkHealth() {
     return {
       status: "healthy",

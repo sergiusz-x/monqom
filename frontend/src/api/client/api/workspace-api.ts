@@ -42,7 +42,7 @@ import {
   RequiredError,
 } from "../base";
 // @ts-ignore
-import type { InlineResponse2005 } from "../model";
+import type { InlineResponse2006 } from "../model";
 /**
  * WorkspaceApi - axios parameter creator
  * @export
@@ -111,7 +111,7 @@ export const WorkspaceApiFp = function (configuration?: Configuration) {
       (
         axios?: AxiosInstance,
         basePath?: string,
-      ) => AxiosPromise<Array<InlineResponse2005>>
+      ) => AxiosPromise<Array<InlineResponse2006>>
     > {
       const localVarAxiosArgs =
         await localVarAxiosParamCreator.workspaceControllerListWorkspaces(
@@ -145,7 +145,7 @@ export const WorkspaceApiFactory = function (
      */
     workspaceControllerListWorkspaces(
       options?: any,
-    ): AxiosPromise<Array<InlineResponse2005>> {
+    ): AxiosPromise<Array<InlineResponse2006>> {
       return localVarFp
         .workspaceControllerListWorkspaces(options)
         .then((request) => request(axios, basePath));

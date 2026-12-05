@@ -24,53 +24,47 @@ export interface InlineResponse2008 {
    * @type {string}
    * @memberof InlineResponse2008
    */
-  id: string;
+  category_id: string;
   /**
    *
    * @type {string}
    * @memberof InlineResponse2008
    */
-  workspace_id: string;
+  category_name: string;
   /**
    *
    * @type {string}
    * @memberof InlineResponse2008
    */
-  category_id: string | null;
+  category_system_key: string | null;
   /**
    *
    * @type {number}
    * @memberof InlineResponse2008
    */
-  amount: number;
-  /**
-   *
-   * @type {string}
-   * @memberof InlineResponse2008
-   */
-  currency: string;
+  budget_amount: number | null;
   /**
    *
    * @type {number}
    * @memberof InlineResponse2008
    */
-  year: number;
+  limit: number | null;
   /**
    *
    * @type {number}
    * @memberof InlineResponse2008
    */
-  month: number;
+  spent: number;
   /**
    *
-   * @type {string}
+   * @type {number}
    * @memberof InlineResponse2008
    */
-  created_at: string;
+  remaining: number | null;
   /**
    *
-   * @type {string}
+   * @type {number}
    * @memberof InlineResponse2008
    */
-  updated_at: string;
+  percentage: number | null;
 }

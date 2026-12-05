@@ -13,13 +13,6 @@
  * Do not edit the class manually.
  */
 
-import type { InlineResponse2009CategoryBreakdown } from "./inline-response2009-category-breakdown";
-import type { InlineResponse2009FinancialTrend } from "./inline-response2009-financial-trend";
-import type { InlineResponse2009RecentTransactions } from "./inline-response2009-recent-transactions";
-import type { InlineResponse2009SpendingPace } from "./inline-response2009-spending-pace";
-import type { InlineResponse2009SpendingTrend } from "./inline-response2009-spending-trend";
-import type { InlineResponse2009Summary } from "./inline-response2009-summary";
-
 /**
  *
  * @export
@@ -28,38 +21,56 @@ import type { InlineResponse2009Summary } from "./inline-response2009-summary";
 export interface InlineResponse2009 {
   /**
    *
-   * @type {InlineResponse2009Summary}
+   * @type {string}
    * @memberof InlineResponse2009
    */
-  summary: InlineResponse2009Summary;
+  id: string;
   /**
    *
-   * @type {InlineResponse2009SpendingPace}
+   * @type {string}
    * @memberof InlineResponse2009
    */
-  spending_pace: InlineResponse2009SpendingPace | null;
+  workspace_id: string;
   /**
    *
-   * @type {InlineResponse2009CategoryBreakdown}
+   * @type {string}
    * @memberof InlineResponse2009
    */
-  category_breakdown: InlineResponse2009CategoryBreakdown;
+  category_id: string | null;
   /**
    *
-   * @type {Array<InlineResponse2009SpendingTrend>}
+   * @type {number}
    * @memberof InlineResponse2009
    */
-  spending_trend: Array<InlineResponse2009SpendingTrend>;
+  amount: number;
   /**
    *
-   * @type {Array<InlineResponse2009FinancialTrend>}
+   * @type {string}
    * @memberof InlineResponse2009
    */
-  financial_trend: Array<InlineResponse2009FinancialTrend>;
+  currency: string;
   /**
    *
-   * @type {Array<InlineResponse2009RecentTransactions>}
+   * @type {number}
    * @memberof InlineResponse2009
    */
-  recent_transactions: Array<InlineResponse2009RecentTransactions>;
+  year: number;
+  /**
+   *
+   * @type {number}
+   * @memberof InlineResponse2009
+   */
+  month: number;
+  /**
+   *
+   * @type {string}
+   * @memberof InlineResponse2009
+   */
+  created_at: string;
+  /**
+   *
+   * @type {string}
+   * @memberof InlineResponse2009
+   */
+  updated_at: string;
 }

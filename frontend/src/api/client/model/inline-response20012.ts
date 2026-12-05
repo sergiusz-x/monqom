@@ -13,8 +13,6 @@
  * Do not edit the class manually.
  */
 
-import type { WorkspacesWorkspaceIdGoalsOperations } from "./workspaces-workspace-id-goals-operations";
-
 /**
  *
  * @export
@@ -41,82 +39,28 @@ export interface InlineResponse20012 {
   name: string;
   /**
    *
-   * @type {number}
+   * @type {string}
    * @memberof InlineResponse20012
    */
-  target_amount: number;
-  /**
-   *
-   * @type {number}
-   * @memberof InlineResponse20012
-   */
-  initial_amount: number;
+  type: InlineResponse20012TypeEnum;
   /**
    *
    * @type {string}
    * @memberof InlineResponse20012
    */
-  currency: string;
+  system_key: string | null;
   /**
    *
-   * @type {string}
+   * @type {boolean}
    * @memberof InlineResponse20012
    */
-  target_date: string;
-  /**
-   *
-   * @type {string}
-   * @memberof InlineResponse20012
-   */
-  plan_start_month: string;
+  is_archived: boolean;
   /**
    *
    * @type {string}
    * @memberof InlineResponse20012
    */
   archived_at: string | null;
-  /**
-   *
-   * @type {number}
-   * @memberof InlineResponse20012
-   */
-  current_amount: number;
-  /**
-   *
-   * @type {number}
-   * @memberof InlineResponse20012
-   */
-  remaining_amount: number;
-  /**
-   *
-   * @type {number}
-   * @memberof InlineResponse20012
-   */
-  progress_percentage: number;
-  /**
-   *
-   * @type {number}
-   * @memberof InlineResponse20012
-   */
-  remaining_months: number;
-  /**
-   *
-   * @type {number}
-   * @memberof InlineResponse20012
-   */
-  recommended_monthly_amount: number | null;
-  /**
-   *
-   * @type {string}
-   * @memberof InlineResponse20012
-   */
-  status: InlineResponse20012StatusEnum;
-  /**
-   *
-   * @type {Array<WorkspacesWorkspaceIdGoalsOperations>}
-   * @memberof InlineResponse20012
-   */
-  operations?: Array<WorkspacesWorkspaceIdGoalsOperations>;
   /**
    *
    * @type {string}
@@ -131,11 +75,13 @@ export interface InlineResponse20012 {
   updated_at: string;
 }
 
-export const InlineResponse20012StatusEnum = {
-  Active: "active",
-  Completed: "completed",
-  Overdue: "overdue",
+export const InlineResponse20012TypeEnum = {
+  Cash: "cash",
+  DebitCard: "debit_card",
+  CreditCard: "credit_card",
+  Bank: "bank",
+  Other: "other",
 } as const;
 
-export type InlineResponse20012StatusEnum =
-  (typeof InlineResponse20012StatusEnum)[keyof typeof InlineResponse20012StatusEnum];
+export type InlineResponse20012TypeEnum =
+  (typeof InlineResponse20012TypeEnum)[keyof typeof InlineResponse20012TypeEnum];

@@ -46,7 +46,7 @@ import type { CreateGoalDto } from "../model";
 // @ts-ignore
 import type { GoalOperationDto } from "../model";
 // @ts-ignore
-import type { InlineResponse20012 } from "../model";
+import type { InlineResponse20013 } from "../model";
 // @ts-ignore
 import type { UpdateGoalDto } from "../model";
 // @ts-ignore
@@ -668,7 +668,7 @@ export const GoalsApiFp = function (configuration?: Configuration) {
       (
         axios?: AxiosInstance,
         basePath?: string,
-      ) => AxiosPromise<InlineResponse20012>
+      ) => AxiosPromise<InlineResponse20013>
     > {
       const localVarAxiosArgs =
         await localVarAxiosParamCreator.goalsControllerArchive(
@@ -698,7 +698,7 @@ export const GoalsApiFp = function (configuration?: Configuration) {
       (
         axios?: AxiosInstance,
         basePath?: string,
-      ) => AxiosPromise<InlineResponse20012>
+      ) => AxiosPromise<InlineResponse20013>
     > {
       const localVarAxiosArgs =
         await localVarAxiosParamCreator.goalsControllerCreate(
@@ -818,7 +818,7 @@ export const GoalsApiFp = function (configuration?: Configuration) {
       (
         axios?: AxiosInstance,
         basePath?: string,
-      ) => AxiosPromise<InlineResponse20012>
+      ) => AxiosPromise<InlineResponse20013>
     > {
       const localVarAxiosArgs =
         await localVarAxiosParamCreator.goalsControllerGet(
@@ -848,7 +848,7 @@ export const GoalsApiFp = function (configuration?: Configuration) {
       (
         axios?: AxiosInstance,
         basePath?: string,
-      ) => AxiosPromise<Array<InlineResponse20012>>
+      ) => AxiosPromise<Array<InlineResponse20013>>
     > {
       const localVarAxiosArgs =
         await localVarAxiosParamCreator.goalsControllerList(
@@ -878,7 +878,7 @@ export const GoalsApiFp = function (configuration?: Configuration) {
       (
         axios?: AxiosInstance,
         basePath?: string,
-      ) => AxiosPromise<InlineResponse20012>
+      ) => AxiosPromise<InlineResponse20013>
     > {
       const localVarAxiosArgs =
         await localVarAxiosParamCreator.goalsControllerRestore(
@@ -910,7 +910,7 @@ export const GoalsApiFp = function (configuration?: Configuration) {
       (
         axios?: AxiosInstance,
         basePath?: string,
-      ) => AxiosPromise<InlineResponse20012>
+      ) => AxiosPromise<InlineResponse20013>
     > {
       const localVarAxiosArgs =
         await localVarAxiosParamCreator.goalsControllerUpdate(
@@ -987,7 +987,7 @@ export const GoalsApiFactory = function (
       goalId: string,
       workspaceId: string,
       options?: any,
-    ): AxiosPromise<InlineResponse20012> {
+    ): AxiosPromise<InlineResponse20013> {
       return localVarFp
         .goalsControllerArchive(goalId, workspaceId, options)
         .then((request) => request(axios, basePath));
@@ -1003,7 +1003,7 @@ export const GoalsApiFactory = function (
       workspaceId: string,
       createGoalDto: CreateGoalDto,
       options?: any,
-    ): AxiosPromise<InlineResponse20012> {
+    ): AxiosPromise<InlineResponse20013> {
       return localVarFp
         .goalsControllerCreate(workspaceId, createGoalDto, options)
         .then((request) => request(axios, basePath));
@@ -1081,7 +1081,7 @@ export const GoalsApiFactory = function (
       goalId: string,
       workspaceId: string,
       options?: any,
-    ): AxiosPromise<InlineResponse20012> {
+    ): AxiosPromise<InlineResponse20013> {
       return localVarFp
         .goalsControllerGet(goalId, workspaceId, options)
         .then((request) => request(axios, basePath));
@@ -1097,7 +1097,7 @@ export const GoalsApiFactory = function (
       workspaceId: string,
       includeArchived?: "true" | "false",
       options?: any,
-    ): AxiosPromise<Array<InlineResponse20012>> {
+    ): AxiosPromise<Array<InlineResponse20013>> {
       return localVarFp
         .goalsControllerList(workspaceId, includeArchived, options)
         .then((request) => request(axios, basePath));
@@ -1113,7 +1113,7 @@ export const GoalsApiFactory = function (
       goalId: string,
       workspaceId: string,
       options?: any,
-    ): AxiosPromise<InlineResponse20012> {
+    ): AxiosPromise<InlineResponse20013> {
       return localVarFp
         .goalsControllerRestore(goalId, workspaceId, options)
         .then((request) => request(axios, basePath));
@@ -1131,7 +1131,7 @@ export const GoalsApiFactory = function (
       workspaceId: string,
       updateGoalDto: UpdateGoalDto,
       options?: any,
-    ): AxiosPromise<InlineResponse20012> {
+    ): AxiosPromise<InlineResponse20013> {
       return localVarFp
         .goalsControllerUpdate(goalId, workspaceId, updateGoalDto, options)
         .then((request) => request(axios, basePath));
