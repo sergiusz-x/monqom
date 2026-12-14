@@ -48,7 +48,15 @@ import type { GoalOperationDto } from "../model";
 // @ts-ignore
 import type { InlineResponse20013 } from "../model";
 // @ts-ignore
+import type { InlineResponse20014 } from "../model";
+// @ts-ignore
+import type { InlineResponse2011 } from "../model";
+// @ts-ignore
+import type { SplitDepositDto } from "../model";
+// @ts-ignore
 import type { UpdateGoalDto } from "../model";
+// @ts-ignore
+import type { UpdateSavingsBalanceDto } from "../model";
 // @ts-ignore
 import type { WorkspacesWorkspaceIdGoalsOperations } from "../model";
 /**
@@ -87,6 +95,56 @@ export const GoalsApiAxiosParamCreator = function (
 
       const localVarRequestOptions = {
         method: "POST",
+        ...baseOptions,
+        ...options,
+      };
+      const localVarHeaderParameter = {} as any;
+      const localVarQueryParameter = {} as any;
+
+      setSearchParams(localVarUrlObj, localVarQueryParameter);
+      let headersFromBaseOptions =
+        baseOptions && baseOptions.headers ? baseOptions.headers : {};
+      localVarRequestOptions.headers = {
+        ...localVarHeaderParameter,
+        ...headersFromBaseOptions,
+        ...options.headers,
+      };
+
+      return {
+        url: toPathString(localVarUrlObj),
+        options: localVarRequestOptions,
+      };
+    },
+    /**
+     *
+     * @param {string} workspaceId
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    goalsControllerClearBalanceCheck: async (
+      workspaceId: string,
+      options: AxiosRequestConfig = {},
+    ): Promise<RequestArgs> => {
+      // verify required parameter 'workspaceId' is not null or undefined
+      assertParamExists(
+        "goalsControllerClearBalanceCheck",
+        "workspaceId",
+        workspaceId,
+      );
+      const localVarPath =
+        `/workspaces/{workspaceId}/goals/balance-check`.replace(
+          `{${"workspaceId"}}`,
+          encodeURIComponent(String(workspaceId)),
+        );
+      // use dummy base URL string because the URL constructor only accepts absolute URLs.
+      const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+      let baseOptions;
+      if (configuration) {
+        baseOptions = configuration.baseOptions;
+      }
+
+      const localVarRequestOptions = {
+        method: "DELETE",
         ...baseOptions,
         ...options,
       };
@@ -236,6 +294,71 @@ export const GoalsApiAxiosParamCreator = function (
     },
     /**
      *
+     * @param {string} workspaceId
+     * @param {SplitDepositDto} splitDepositDto
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    goalsControllerCreateSplitDeposit: async (
+      workspaceId: string,
+      splitDepositDto: SplitDepositDto,
+      options: AxiosRequestConfig = {},
+    ): Promise<RequestArgs> => {
+      // verify required parameter 'workspaceId' is not null or undefined
+      assertParamExists(
+        "goalsControllerCreateSplitDeposit",
+        "workspaceId",
+        workspaceId,
+      );
+      // verify required parameter 'splitDepositDto' is not null or undefined
+      assertParamExists(
+        "goalsControllerCreateSplitDeposit",
+        "splitDepositDto",
+        splitDepositDto,
+      );
+      const localVarPath =
+        `/workspaces/{workspaceId}/goals/split-deposit`.replace(
+          `{${"workspaceId"}}`,
+          encodeURIComponent(String(workspaceId)),
+        );
+      // use dummy base URL string because the URL constructor only accepts absolute URLs.
+      const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+      let baseOptions;
+      if (configuration) {
+        baseOptions = configuration.baseOptions;
+      }
+
+      const localVarRequestOptions = {
+        method: "POST",
+        ...baseOptions,
+        ...options,
+      };
+      const localVarHeaderParameter = {} as any;
+      const localVarQueryParameter = {} as any;
+
+      localVarHeaderParameter["Content-Type"] = "application/json";
+
+      setSearchParams(localVarUrlObj, localVarQueryParameter);
+      let headersFromBaseOptions =
+        baseOptions && baseOptions.headers ? baseOptions.headers : {};
+      localVarRequestOptions.headers = {
+        ...localVarHeaderParameter,
+        ...headersFromBaseOptions,
+        ...options.headers,
+      };
+      localVarRequestOptions.data = serializeDataIfNeeded(
+        splitDepositDto,
+        localVarRequestOptions,
+        configuration,
+      );
+
+      return {
+        url: toPathString(localVarUrlObj),
+        options: localVarRequestOptions,
+      };
+    },
+    /**
+     *
      * @param {string} goalId
      * @param {string} workspaceId
      * @param {*} [options] Override http request option.
@@ -369,6 +492,56 @@ export const GoalsApiAxiosParamCreator = function (
       const localVarPath = `/workspaces/{workspaceId}/goals/{goalId}`
         .replace(`{${"goalId"}}`, encodeURIComponent(String(goalId)))
         .replace(`{${"workspaceId"}}`, encodeURIComponent(String(workspaceId)));
+      // use dummy base URL string because the URL constructor only accepts absolute URLs.
+      const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+      let baseOptions;
+      if (configuration) {
+        baseOptions = configuration.baseOptions;
+      }
+
+      const localVarRequestOptions = {
+        method: "GET",
+        ...baseOptions,
+        ...options,
+      };
+      const localVarHeaderParameter = {} as any;
+      const localVarQueryParameter = {} as any;
+
+      setSearchParams(localVarUrlObj, localVarQueryParameter);
+      let headersFromBaseOptions =
+        baseOptions && baseOptions.headers ? baseOptions.headers : {};
+      localVarRequestOptions.headers = {
+        ...localVarHeaderParameter,
+        ...headersFromBaseOptions,
+        ...options.headers,
+      };
+
+      return {
+        url: toPathString(localVarUrlObj),
+        options: localVarRequestOptions,
+      };
+    },
+    /**
+     *
+     * @param {string} workspaceId
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    goalsControllerGetBalanceCheck: async (
+      workspaceId: string,
+      options: AxiosRequestConfig = {},
+    ): Promise<RequestArgs> => {
+      // verify required parameter 'workspaceId' is not null or undefined
+      assertParamExists(
+        "goalsControllerGetBalanceCheck",
+        "workspaceId",
+        workspaceId,
+      );
+      const localVarPath =
+        `/workspaces/{workspaceId}/goals/balance-check`.replace(
+          `{${"workspaceId"}}`,
+          encodeURIComponent(String(workspaceId)),
+        );
       // use dummy base URL string because the URL constructor only accepts absolute URLs.
       const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
       let baseOptions;
@@ -562,6 +735,71 @@ export const GoalsApiAxiosParamCreator = function (
     },
     /**
      *
+     * @param {string} workspaceId
+     * @param {UpdateSavingsBalanceDto} updateSavingsBalanceDto
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    goalsControllerUpdateBalanceCheck: async (
+      workspaceId: string,
+      updateSavingsBalanceDto: UpdateSavingsBalanceDto,
+      options: AxiosRequestConfig = {},
+    ): Promise<RequestArgs> => {
+      // verify required parameter 'workspaceId' is not null or undefined
+      assertParamExists(
+        "goalsControllerUpdateBalanceCheck",
+        "workspaceId",
+        workspaceId,
+      );
+      // verify required parameter 'updateSavingsBalanceDto' is not null or undefined
+      assertParamExists(
+        "goalsControllerUpdateBalanceCheck",
+        "updateSavingsBalanceDto",
+        updateSavingsBalanceDto,
+      );
+      const localVarPath =
+        `/workspaces/{workspaceId}/goals/balance-check`.replace(
+          `{${"workspaceId"}}`,
+          encodeURIComponent(String(workspaceId)),
+        );
+      // use dummy base URL string because the URL constructor only accepts absolute URLs.
+      const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+      let baseOptions;
+      if (configuration) {
+        baseOptions = configuration.baseOptions;
+      }
+
+      const localVarRequestOptions = {
+        method: "PUT",
+        ...baseOptions,
+        ...options,
+      };
+      const localVarHeaderParameter = {} as any;
+      const localVarQueryParameter = {} as any;
+
+      localVarHeaderParameter["Content-Type"] = "application/json";
+
+      setSearchParams(localVarUrlObj, localVarQueryParameter);
+      let headersFromBaseOptions =
+        baseOptions && baseOptions.headers ? baseOptions.headers : {};
+      localVarRequestOptions.headers = {
+        ...localVarHeaderParameter,
+        ...headersFromBaseOptions,
+        ...options.headers,
+      };
+      localVarRequestOptions.data = serializeDataIfNeeded(
+        updateSavingsBalanceDto,
+        localVarRequestOptions,
+        configuration,
+      );
+
+      return {
+        url: toPathString(localVarUrlObj),
+        options: localVarRequestOptions,
+      };
+    },
+    /**
+     *
      * @param {string} goalId
      * @param {string} operationId
      * @param {string} workspaceId
@@ -686,6 +924,30 @@ export const GoalsApiFp = function (configuration?: Configuration) {
     /**
      *
      * @param {string} workspaceId
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    async goalsControllerClearBalanceCheck(
+      workspaceId: string,
+      options?: AxiosRequestConfig,
+    ): Promise<
+      (axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>
+    > {
+      const localVarAxiosArgs =
+        await localVarAxiosParamCreator.goalsControllerClearBalanceCheck(
+          workspaceId,
+          options,
+        );
+      return createRequestFunction(
+        localVarAxiosArgs,
+        globalAxios,
+        BASE_PATH,
+        configuration,
+      );
+    },
+    /**
+     *
+     * @param {string} workspaceId
      * @param {CreateGoalDto} createGoalDto
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -737,6 +999,36 @@ export const GoalsApiFp = function (configuration?: Configuration) {
           goalId,
           workspaceId,
           goalOperationDto,
+          options,
+        );
+      return createRequestFunction(
+        localVarAxiosArgs,
+        globalAxios,
+        BASE_PATH,
+        configuration,
+      );
+    },
+    /**
+     *
+     * @param {string} workspaceId
+     * @param {SplitDepositDto} splitDepositDto
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    async goalsControllerCreateSplitDeposit(
+      workspaceId: string,
+      splitDepositDto: SplitDepositDto,
+      options?: AxiosRequestConfig,
+    ): Promise<
+      (
+        axios?: AxiosInstance,
+        basePath?: string,
+      ) => AxiosPromise<InlineResponse2011>
+    > {
+      const localVarAxiosArgs =
+        await localVarAxiosParamCreator.goalsControllerCreateSplitDeposit(
+          workspaceId,
+          splitDepositDto,
           options,
         );
       return createRequestFunction(
@@ -823,6 +1115,33 @@ export const GoalsApiFp = function (configuration?: Configuration) {
       const localVarAxiosArgs =
         await localVarAxiosParamCreator.goalsControllerGet(
           goalId,
+          workspaceId,
+          options,
+        );
+      return createRequestFunction(
+        localVarAxiosArgs,
+        globalAxios,
+        BASE_PATH,
+        configuration,
+      );
+    },
+    /**
+     *
+     * @param {string} workspaceId
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    async goalsControllerGetBalanceCheck(
+      workspaceId: string,
+      options?: AxiosRequestConfig,
+    ): Promise<
+      (
+        axios?: AxiosInstance,
+        basePath?: string,
+      ) => AxiosPromise<InlineResponse20014>
+    > {
+      const localVarAxiosArgs =
+        await localVarAxiosParamCreator.goalsControllerGetBalanceCheck(
           workspaceId,
           options,
         );
@@ -928,6 +1247,36 @@ export const GoalsApiFp = function (configuration?: Configuration) {
     },
     /**
      *
+     * @param {string} workspaceId
+     * @param {UpdateSavingsBalanceDto} updateSavingsBalanceDto
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    async goalsControllerUpdateBalanceCheck(
+      workspaceId: string,
+      updateSavingsBalanceDto: UpdateSavingsBalanceDto,
+      options?: AxiosRequestConfig,
+    ): Promise<
+      (
+        axios?: AxiosInstance,
+        basePath?: string,
+      ) => AxiosPromise<InlineResponse20014>
+    > {
+      const localVarAxiosArgs =
+        await localVarAxiosParamCreator.goalsControllerUpdateBalanceCheck(
+          workspaceId,
+          updateSavingsBalanceDto,
+          options,
+        );
+      return createRequestFunction(
+        localVarAxiosArgs,
+        globalAxios,
+        BASE_PATH,
+        configuration,
+      );
+    },
+    /**
+     *
      * @param {string} goalId
      * @param {string} operationId
      * @param {string} workspaceId
@@ -995,6 +1344,20 @@ export const GoalsApiFactory = function (
     /**
      *
      * @param {string} workspaceId
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    goalsControllerClearBalanceCheck(
+      workspaceId: string,
+      options?: any,
+    ): AxiosPromise<void> {
+      return localVarFp
+        .goalsControllerClearBalanceCheck(workspaceId, options)
+        .then((request) => request(axios, basePath));
+    },
+    /**
+     *
+     * @param {string} workspaceId
      * @param {CreateGoalDto} createGoalDto
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1027,6 +1390,26 @@ export const GoalsApiFactory = function (
           goalId,
           workspaceId,
           goalOperationDto,
+          options,
+        )
+        .then((request) => request(axios, basePath));
+    },
+    /**
+     *
+     * @param {string} workspaceId
+     * @param {SplitDepositDto} splitDepositDto
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    goalsControllerCreateSplitDeposit(
+      workspaceId: string,
+      splitDepositDto: SplitDepositDto,
+      options?: any,
+    ): AxiosPromise<InlineResponse2011> {
+      return localVarFp
+        .goalsControllerCreateSplitDeposit(
+          workspaceId,
+          splitDepositDto,
           options,
         )
         .then((request) => request(axios, basePath));
@@ -1089,6 +1472,20 @@ export const GoalsApiFactory = function (
     /**
      *
      * @param {string} workspaceId
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    goalsControllerGetBalanceCheck(
+      workspaceId: string,
+      options?: any,
+    ): AxiosPromise<InlineResponse20014> {
+      return localVarFp
+        .goalsControllerGetBalanceCheck(workspaceId, options)
+        .then((request) => request(axios, basePath));
+    },
+    /**
+     *
+     * @param {string} workspaceId
      * @param {'true' | 'false'} [includeArchived]
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1134,6 +1531,26 @@ export const GoalsApiFactory = function (
     ): AxiosPromise<InlineResponse20013> {
       return localVarFp
         .goalsControllerUpdate(goalId, workspaceId, updateGoalDto, options)
+        .then((request) => request(axios, basePath));
+    },
+    /**
+     *
+     * @param {string} workspaceId
+     * @param {UpdateSavingsBalanceDto} updateSavingsBalanceDto
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    goalsControllerUpdateBalanceCheck(
+      workspaceId: string,
+      updateSavingsBalanceDto: UpdateSavingsBalanceDto,
+      options?: any,
+    ): AxiosPromise<InlineResponse20014> {
+      return localVarFp
+        .goalsControllerUpdateBalanceCheck(
+          workspaceId,
+          updateSavingsBalanceDto,
+          options,
+        )
         .then((request) => request(axios, basePath));
     },
     /**
@@ -1193,6 +1610,22 @@ export class GoalsApi extends BaseAPI {
   /**
    *
    * @param {string} workspaceId
+   * @param {*} [options] Override http request option.
+   * @throws {RequiredError}
+   * @memberof GoalsApi
+   */
+  public goalsControllerClearBalanceCheck(
+    workspaceId: string,
+    options?: AxiosRequestConfig,
+  ) {
+    return GoalsApiFp(this.configuration)
+      .goalsControllerClearBalanceCheck(workspaceId, options)
+      .then((request) => request(this.axios, this.basePath));
+  }
+
+  /**
+   *
+   * @param {string} workspaceId
    * @param {CreateGoalDto} createGoalDto
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
@@ -1230,6 +1663,24 @@ export class GoalsApi extends BaseAPI {
         goalOperationDto,
         options,
       )
+      .then((request) => request(this.axios, this.basePath));
+  }
+
+  /**
+   *
+   * @param {string} workspaceId
+   * @param {SplitDepositDto} splitDepositDto
+   * @param {*} [options] Override http request option.
+   * @throws {RequiredError}
+   * @memberof GoalsApi
+   */
+  public goalsControllerCreateSplitDeposit(
+    workspaceId: string,
+    splitDepositDto: SplitDepositDto,
+    options?: AxiosRequestConfig,
+  ) {
+    return GoalsApiFp(this.configuration)
+      .goalsControllerCreateSplitDeposit(workspaceId, splitDepositDto, options)
       .then((request) => request(this.axios, this.basePath));
   }
 
@@ -1292,6 +1743,22 @@ export class GoalsApi extends BaseAPI {
   /**
    *
    * @param {string} workspaceId
+   * @param {*} [options] Override http request option.
+   * @throws {RequiredError}
+   * @memberof GoalsApi
+   */
+  public goalsControllerGetBalanceCheck(
+    workspaceId: string,
+    options?: AxiosRequestConfig,
+  ) {
+    return GoalsApiFp(this.configuration)
+      .goalsControllerGetBalanceCheck(workspaceId, options)
+      .then((request) => request(this.axios, this.basePath));
+  }
+
+  /**
+   *
+   * @param {string} workspaceId
    * @param {'true' | 'false'} [includeArchived]
    * @param {*} [options] Override http request option.
    * @throws {RequiredError}
@@ -1342,6 +1809,28 @@ export class GoalsApi extends BaseAPI {
   ) {
     return GoalsApiFp(this.configuration)
       .goalsControllerUpdate(goalId, workspaceId, updateGoalDto, options)
+      .then((request) => request(this.axios, this.basePath));
+  }
+
+  /**
+   *
+   * @param {string} workspaceId
+   * @param {UpdateSavingsBalanceDto} updateSavingsBalanceDto
+   * @param {*} [options] Override http request option.
+   * @throws {RequiredError}
+   * @memberof GoalsApi
+   */
+  public goalsControllerUpdateBalanceCheck(
+    workspaceId: string,
+    updateSavingsBalanceDto: UpdateSavingsBalanceDto,
+    options?: AxiosRequestConfig,
+  ) {
+    return GoalsApiFp(this.configuration)
+      .goalsControllerUpdateBalanceCheck(
+        workspaceId,
+        updateSavingsBalanceDto,
+        options,
+      )
       .then((request) => request(this.axios, this.basePath));
   }
 

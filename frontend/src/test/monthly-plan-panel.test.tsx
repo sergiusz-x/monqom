@@ -18,6 +18,16 @@ vi.mock("@/hooks/useGoals", () => ({
         archivedAt: null,
         status: "active",
       },
+      {
+        id: "goal-open",
+        name: "Emergency buffer",
+        currency: "PLN",
+        targetAmount: null,
+        targetDate: null,
+        planStartMonth: null,
+        archivedAt: null,
+        status: "active",
+      },
     ],
     isLoading: false,
     error: null,
@@ -358,6 +368,9 @@ describe("MonthlyPlanPanel", () => {
     );
     await user.click(screen.getByRole("button", { name: "Plan savings" }));
     dialog = screen.getByRole("dialog", { name: "Plan savings" });
+    expect(
+      within(dialog).getByLabelText("Emergency buffer"),
+    ).toBeInTheDocument();
     await user.type(within(dialog).getByLabelText("Holiday"), "50000");
     await user.click(within(dialog).getByRole("button", { name: "Save" }));
     await waitFor(() =>

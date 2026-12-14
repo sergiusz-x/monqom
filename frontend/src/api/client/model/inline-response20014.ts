@@ -24,18 +24,70 @@ export interface InlineResponse20014 {
    * @type {string}
    * @memberof InlineResponse20014
    */
-  status: InlineResponse20014StatusEnum;
+  currency: string;
+  /**
+   *
+   * @type {number}
+   * @memberof InlineResponse20014
+   */
+  pool_total: number;
+  /**
+   *
+   * @type {number}
+   * @memberof InlineResponse20014
+   */
+  completed_count: number;
+  /**
+   *
+   * @type {number}
+   * @memberof InlineResponse20014
+   */
+  completed_total: number;
+  /**
+   *
+   * @type {number}
+   * @memberof InlineResponse20014
+   */
+  excluded_other_currency_count: number;
+  /**
+   *
+   * @type {number}
+   * @memberof InlineResponse20014
+   */
+  actual_balance: number | null;
+  /**
+   *
+   * @type {number}
+   * @memberof InlineResponse20014
+   */
+  pool_total_at_check: number | null;
   /**
    *
    * @type {string}
    * @memberof InlineResponse20014
    */
-  external_id: string;
+  checked_at: string | null;
+  /**
+   *
+   * @type {number}
+   * @memberof InlineResponse20014
+   */
+  difference: number | null;
+  /**
+   *
+   * @type {string}
+   * @memberof InlineResponse20014
+   */
+  state: InlineResponse20014StateEnum;
 }
 
-export const InlineResponse20014StatusEnum = {
-  AlreadyExists: "already_exists",
+export const InlineResponse20014StateEnum = {
+  Unset: "unset",
+  Unassigned: "unassigned",
+  Matched: "matched",
+  OverAllocated: "over_allocated",
+  Stale: "stale",
 } as const;
 
-export type InlineResponse20014StatusEnum =
-  (typeof InlineResponse20014StatusEnum)[keyof typeof InlineResponse20014StatusEnum];
+export type InlineResponse20014StateEnum =
+  (typeof InlineResponse20014StateEnum)[keyof typeof InlineResponse20014StateEnum];

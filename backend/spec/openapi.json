@@ -4603,7 +4603,8 @@
                         "type": "string"
                       },
                       "target_amount": {
-                        "type": "number"
+                        "type": "number",
+                        "nullable": true
                       },
                       "initial_amount": {
                         "type": "number"
@@ -4613,10 +4614,12 @@
                       },
                       "target_date": {
                         "type": "string",
-                        "format": "date"
+                        "format": "date",
+                        "nullable": true
                       },
                       "plan_start_month": {
-                        "type": "string"
+                        "type": "string",
+                        "nullable": true
                       },
                       "archived_at": {
                         "type": "string",
@@ -4627,13 +4630,16 @@
                         "type": "number"
                       },
                       "remaining_amount": {
-                        "type": "number"
+                        "type": "number",
+                        "nullable": true
                       },
                       "progress_percentage": {
-                        "type": "number"
+                        "type": "number",
+                        "nullable": true
                       },
                       "remaining_months": {
-                        "type": "integer"
+                        "type": "integer",
+                        "nullable": true
                       },
                       "recommended_monthly_amount": {
                         "type": "number",
@@ -4766,7 +4772,8 @@
                       "type": "string"
                     },
                     "target_amount": {
-                      "type": "number"
+                      "type": "number",
+                      "nullable": true
                     },
                     "initial_amount": {
                       "type": "number"
@@ -4776,10 +4783,12 @@
                     },
                     "target_date": {
                       "type": "string",
-                      "format": "date"
+                      "format": "date",
+                      "nullable": true
                     },
                     "plan_start_month": {
-                      "type": "string"
+                      "type": "string",
+                      "nullable": true
                     },
                     "archived_at": {
                       "type": "string",
@@ -4790,13 +4799,16 @@
                       "type": "number"
                     },
                     "remaining_amount": {
-                      "type": "number"
+                      "type": "number",
+                      "nullable": true
                     },
                     "progress_percentage": {
-                      "type": "number"
+                      "type": "number",
+                      "nullable": true
                     },
                     "remaining_months": {
-                      "type": "integer"
+                      "type": "integer",
+                      "nullable": true
                     },
                     "recommended_monthly_amount": {
                       "type": "number",
@@ -4889,6 +4901,300 @@
         "tags": ["Goals"]
       }
     },
+    "/workspaces/{workspaceId}/goals/balance-check": {
+      "get": {
+        "operationId": "GoalsController_getBalanceCheck",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "currency": {
+                      "type": "string"
+                    },
+                    "pool_total": {
+                      "type": "number"
+                    },
+                    "completed_count": {
+                      "type": "integer"
+                    },
+                    "completed_total": {
+                      "type": "number"
+                    },
+                    "excluded_other_currency_count": {
+                      "type": "integer"
+                    },
+                    "actual_balance": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "pool_total_at_check": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "checked_at": {
+                      "type": "string",
+                      "format": "date-time",
+                      "nullable": true
+                    },
+                    "difference": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "unset",
+                        "unassigned",
+                        "matched",
+                        "over_allocated",
+                        "stale"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "currency",
+                    "pool_total",
+                    "completed_count",
+                    "completed_total",
+                    "excluded_other_currency_count",
+                    "actual_balance",
+                    "pool_total_at_check",
+                    "checked_at",
+                    "difference",
+                    "state"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Goals"]
+      },
+      "put": {
+        "operationId": "GoalsController_updateBalanceCheck",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSavingsBalanceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "currency": {
+                      "type": "string"
+                    },
+                    "pool_total": {
+                      "type": "number"
+                    },
+                    "completed_count": {
+                      "type": "integer"
+                    },
+                    "completed_total": {
+                      "type": "number"
+                    },
+                    "excluded_other_currency_count": {
+                      "type": "integer"
+                    },
+                    "actual_balance": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "pool_total_at_check": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "checked_at": {
+                      "type": "string",
+                      "format": "date-time",
+                      "nullable": true
+                    },
+                    "difference": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "unset",
+                        "unassigned",
+                        "matched",
+                        "over_allocated",
+                        "stale"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "currency",
+                    "pool_total",
+                    "completed_count",
+                    "completed_total",
+                    "excluded_other_currency_count",
+                    "actual_balance",
+                    "pool_total_at_check",
+                    "checked_at",
+                    "difference",
+                    "state"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Goals"]
+      },
+      "delete": {
+        "operationId": "GoalsController_clearBalanceCheck",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "tags": ["Goals"]
+      }
+    },
+    "/workspaces/{workspaceId}/goals/split-deposit": {
+      "post": {
+        "operationId": "GoalsController_createSplitDeposit",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SplitDepositDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "date": {
+                      "type": "string",
+                      "format": "date"
+                    },
+                    "note": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "total_amount": {
+                      "type": "number"
+                    },
+                    "operations": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "goal_id": {
+                            "type": "string"
+                          },
+                          "type": {
+                            "type": "string",
+                            "enum": ["deposit", "withdrawal"]
+                          },
+                          "amount": {
+                            "type": "number"
+                          },
+                          "date": {
+                            "type": "string",
+                            "format": "date"
+                          },
+                          "note": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "created_at": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "updated_at": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "goal_id",
+                          "type",
+                          "amount",
+                          "date",
+                          "note",
+                          "created_at",
+                          "updated_at"
+                        ]
+                      }
+                    }
+                  },
+                  "required": ["date", "note", "total_amount", "operations"]
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Goals"]
+      }
+    },
     "/workspaces/{workspaceId}/goals/{goalId}": {
       "get": {
         "operationId": "GoalsController_get",
@@ -4928,7 +5234,8 @@
                       "type": "string"
                     },
                     "target_amount": {
-                      "type": "number"
+                      "type": "number",
+                      "nullable": true
                     },
                     "initial_amount": {
                       "type": "number"
@@ -4938,10 +5245,12 @@
                     },
                     "target_date": {
                       "type": "string",
-                      "format": "date"
+                      "format": "date",
+                      "nullable": true
                     },
                     "plan_start_month": {
-                      "type": "string"
+                      "type": "string",
+                      "nullable": true
                     },
                     "archived_at": {
                       "type": "string",
@@ -4952,13 +5261,16 @@
                       "type": "number"
                     },
                     "remaining_amount": {
-                      "type": "number"
+                      "type": "number",
+                      "nullable": true
                     },
                     "progress_percentage": {
-                      "type": "number"
+                      "type": "number",
+                      "nullable": true
                     },
                     "remaining_months": {
-                      "type": "integer"
+                      "type": "integer",
+                      "nullable": true
                     },
                     "recommended_monthly_amount": {
                       "type": "number",
@@ -5098,7 +5410,8 @@
                       "type": "string"
                     },
                     "target_amount": {
-                      "type": "number"
+                      "type": "number",
+                      "nullable": true
                     },
                     "initial_amount": {
                       "type": "number"
@@ -5108,10 +5421,12 @@
                     },
                     "target_date": {
                       "type": "string",
-                      "format": "date"
+                      "format": "date",
+                      "nullable": true
                     },
                     "plan_start_month": {
-                      "type": "string"
+                      "type": "string",
+                      "nullable": true
                     },
                     "archived_at": {
                       "type": "string",
@@ -5122,13 +5437,16 @@
                       "type": "number"
                     },
                     "remaining_amount": {
-                      "type": "number"
+                      "type": "number",
+                      "nullable": true
                     },
                     "progress_percentage": {
-                      "type": "number"
+                      "type": "number",
+                      "nullable": true
                     },
                     "remaining_months": {
-                      "type": "integer"
+                      "type": "integer",
+                      "nullable": true
                     },
                     "recommended_monthly_amount": {
                       "type": "number",
@@ -5287,7 +5605,8 @@
                       "type": "string"
                     },
                     "target_amount": {
-                      "type": "number"
+                      "type": "number",
+                      "nullable": true
                     },
                     "initial_amount": {
                       "type": "number"
@@ -5297,10 +5616,12 @@
                     },
                     "target_date": {
                       "type": "string",
-                      "format": "date"
+                      "format": "date",
+                      "nullable": true
                     },
                     "plan_start_month": {
-                      "type": "string"
+                      "type": "string",
+                      "nullable": true
                     },
                     "archived_at": {
                       "type": "string",
@@ -5311,13 +5632,16 @@
                       "type": "number"
                     },
                     "remaining_amount": {
-                      "type": "number"
+                      "type": "number",
+                      "nullable": true
                     },
                     "progress_percentage": {
-                      "type": "number"
+                      "type": "number",
+                      "nullable": true
                     },
                     "remaining_months": {
-                      "type": "integer"
+                      "type": "integer",
+                      "nullable": true
                     },
                     "recommended_monthly_amount": {
                       "type": "number",
@@ -5449,7 +5773,8 @@
                       "type": "string"
                     },
                     "target_amount": {
-                      "type": "number"
+                      "type": "number",
+                      "nullable": true
                     },
                     "initial_amount": {
                       "type": "number"
@@ -5459,10 +5784,12 @@
                     },
                     "target_date": {
                       "type": "string",
-                      "format": "date"
+                      "format": "date",
+                      "nullable": true
                     },
                     "plan_start_month": {
-                      "type": "string"
+                      "type": "string",
+                      "nullable": true
                     },
                     "archived_at": {
                       "type": "string",
@@ -5473,13 +5800,16 @@
                       "type": "number"
                     },
                     "remaining_amount": {
-                      "type": "number"
+                      "type": "number",
+                      "nullable": true
                     },
                     "progress_percentage": {
-                      "type": "number"
+                      "type": "number",
+                      "nullable": true
                     },
                     "remaining_months": {
-                      "type": "integer"
+                      "type": "integer",
+                      "nullable": true
                     },
                     "recommended_monthly_amount": {
                       "type": "number",
@@ -9729,6 +10059,64 @@
         },
         "required": ["name", "type"]
       },
+      "UpdateSavingsBalanceDto": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "number",
+            "example": 10000,
+            "minimum": 0,
+            "maximum": 99999999999.99
+          }
+        },
+        "required": ["amount"]
+      },
+      "SplitDepositItemDto": {
+        "type": "object",
+        "properties": {
+          "goal_id": {
+            "type": "string",
+            "example": "11111111-1111-4111-8111-111111111111"
+          },
+          "amount": {
+            "type": "number",
+            "example": 500,
+            "minimum": 0.01,
+            "maximum": 21474836.47
+          }
+        },
+        "required": ["goal_id", "amount"]
+      },
+      "SplitDepositDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "example": "2026-08-19",
+            "format": "date"
+          },
+          "note": {
+            "type": "string",
+            "example": "Monthly savings transfer",
+            "maxLength": 500
+          },
+          "total_amount": {
+            "type": "number",
+            "example": 1500,
+            "minimum": 0.01,
+            "maximum": 99999999999.99
+          },
+          "items": {
+            "minItems": 1,
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SplitDepositItemDto"
+            }
+          }
+        },
+        "required": ["date", "items"]
+      },
       "CreateGoalDto": {
         "type": "object",
         "properties": {
@@ -9739,6 +10127,7 @@
           },
           "target_amount": {
             "type": "number",
+            "nullable": true,
             "example": 12000,
             "minimum": 0.01,
             "maximum": 21474836.47
@@ -9752,6 +10141,7 @@
           },
           "target_date": {
             "type": "string",
+            "nullable": true,
             "example": "2027-08-19",
             "format": "date"
           },
@@ -9761,12 +10151,7 @@
             "default": false
           }
         },
-        "required": [
-          "name",
-          "target_amount",
-          "target_date",
-          "include_current_month"
-        ]
+        "required": ["name"]
       },
       "UpdateGoalDto": {
         "type": "object",
@@ -9778,6 +10163,7 @@
           },
           "target_amount": {
             "type": "number",
+            "nullable": true,
             "example": 14000,
             "minimum": 0.01,
             "maximum": 21474836.47
@@ -9790,8 +10176,14 @@
           },
           "target_date": {
             "type": "string",
+            "nullable": true,
             "example": "2027-10-19",
             "format": "date"
+          },
+          "include_current_month": {
+            "type": "boolean",
+            "example": false,
+            "default": false
           }
         }
       },

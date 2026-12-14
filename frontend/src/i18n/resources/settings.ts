@@ -291,7 +291,7 @@ export const enSettings = {
       "Reduce accidental exposure of sensitive amounts while you use Monqom around other people.",
     hideSalaryAmounts: "Hide sensitive amounts",
     hideSalaryAmountsDescription:
-      "Hide amounts in salary transactions and sensitive summaries on the dashboard and in the monthly plan. You can reveal them when needed.",
+      "Hide amounts in salary transactions, savings goals, and sensitive summaries on the dashboard and in the monthly plan. You can reveal them when needed.",
     notAccessControl:
       "This changes only what is shown on your screen. It does not restrict access to your financial data, exports, or other workspace members.",
     saved: "Privacy preference saved",
@@ -599,7 +599,7 @@ export const plSettings = {
       "Ogranicz przypadkowe ujawnienie wrażliwych kwot, gdy korzystasz z Monqom przy innych osobach.",
     hideSalaryAmounts: "Ukrywaj wrażliwe kwoty",
     hideSalaryAmountsDescription:
-      "Ukryj kwoty transakcji w kategorii Pensja oraz wrażliwe podsumowania na pulpicie i w planie miesiąca. Możesz je odsłonić, kiedy chcesz.",
+      "Ukryj kwoty transakcji w kategorii Pensja, celów oszczędnościowych oraz wrażliwe podsumowania na pulpicie i w planie miesiąca. Możesz je odsłonić, kiedy chcesz.",
     notAccessControl:
       "To zmienia tylko widok na Twoim ekranie. Nie ogranicza dostępu do danych finansowych, eksportów ani innych członków workspace.",
     saved: "Zapisano preferencję prywatności",

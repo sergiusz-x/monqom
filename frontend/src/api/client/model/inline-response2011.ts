@@ -13,6 +13,8 @@
  * Do not edit the class manually.
  */
 
+import type { WorkspacesWorkspaceIdGoalsOperations } from "./workspaces-workspace-id-goals-operations";
+
 /**
  *
  * @export
@@ -24,97 +26,23 @@ export interface InlineResponse2011 {
    * @type {string}
    * @memberof InlineResponse2011
    */
-  id: string;
-  /**
-   *
-   * @type {string}
-   * @memberof InlineResponse2011
-   */
-  external_id: string | null;
-  /**
-   *
-   * @type {number}
-   * @memberof InlineResponse2011
-   */
-  version: number;
-  /**
-   *
-   * @type {string}
-   * @memberof InlineResponse2011
-   */
-  category_id: string | null;
-  /**
-   *
-   * @type {string}
-   * @memberof InlineResponse2011
-   */
-  payment_source_id: string;
-  /**
-   *
-   * @type {string}
-   * @memberof InlineResponse2011
-   */
-  type: InlineResponse2011TypeEnum;
-  /**
-   *
-   * @type {string}
-   * @memberof InlineResponse2011
-   */
-  amount: string;
-  /**
-   *
-   * @type {string}
-   * @memberof InlineResponse2011
-   */
-  currency: string;
-  /**
-   *
-   * @type {string}
-   * @memberof InlineResponse2011
-   */
   date: string;
   /**
    *
    * @type {string}
    * @memberof InlineResponse2011
    */
-  description: string;
+  note: string | null;
   /**
    *
-   * @type {string}
+   * @type {number}
    * @memberof InlineResponse2011
    */
-  notes: string | null;
+  total_amount: number;
   /**
    *
-   * @type {Array<string>}
+   * @type {Array<WorkspacesWorkspaceIdGoalsOperations>}
    * @memberof InlineResponse2011
    */
-  tags: Array<string>;
-  /**
-   *
-   * @type {string}
-   * @memberof InlineResponse2011
-   */
-  created_at: string;
-  /**
-   *
-   * @type {string}
-   * @memberof InlineResponse2011
-   */
-  updated_at: string;
-  /**
-   *
-   * @type {boolean}
-   * @memberof InlineResponse2011
-   */
-  replayed: boolean;
+  operations: Array<WorkspacesWorkspaceIdGoalsOperations>;
 }
-
-export const InlineResponse2011TypeEnum = {
-  Expense: "expense",
-  Income: "income",
-} as const;
-
-export type InlineResponse2011TypeEnum =
-  (typeof InlineResponse2011TypeEnum)[keyof typeof InlineResponse2011TypeEnum];

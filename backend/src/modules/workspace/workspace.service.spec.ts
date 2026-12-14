@@ -22,7 +22,12 @@ describe("WorkspaceService", () => {
   >;
 
   beforeEach(() => {
-    transactionClient = { $queryRaw: jest.fn().mockResolvedValue([]) };
+    transactionClient = {
+      $queryRaw: jest.fn().mockResolvedValue([]),
+      savingsBalanceSnapshot: {
+        deleteMany: jest.fn().mockResolvedValue({ count: 0 }),
+      },
+    };
     prisma = {
       $transaction: jest.fn(
         async (callback: (tx: object) => Promise<unknown>) =>
@@ -273,6 +278,78 @@ describe("WorkspaceService", () => {
         baseCurrency: "PLN",
       }),
     ).resolves.toMatchObject({ baseCurrency: "PLN", baseCurrencyLocked: true });
+    expect(
+      (
+        transactionClient as {
+          savingsBalanceSnapshot: { deleteMany: jest.Mock };
+        }
+      ).savingsBalanceSnapshot.deleteMany,
+    ).not.toHaveBeenCalled();
+  });
+
+  it("clears savings balance snapshot and records audit when unlocked base currency changes", async () => {
+    const auditService = { record: jest.fn().mockResolvedValue(undefined) };
+    const auditedService = new WorkspaceService(
+      prisma as never,
+      workspaceRepository as unknown as WorkspaceRepository,
+      auditService as never,
+    );
+    const txWithSnapshot = {
+      $queryRaw: jest.fn().mockResolvedValue([]),
+      savingsBalanceSnapshot: {
+        deleteMany: jest.fn().mockResolvedValue({ count: 1 }),
+      },
+    };
+    prisma.$transaction.mockImplementationOnce(
+      async (callback: (tx: object) => Promise<unknown>) =>
+        callback(txWithSnapshot),
+    );
+    workspaceRepository.findWorkspaceById.mockResolvedValue({
+      id: "workspace-1",
+      name: "Household",
+      type: "personal",
+      timezone: "Europe/Warsaw",
+      baseCurrency: "USD",
+      baseCurrencyLocked: false,
+      createdAt: new Date("2026-03-23T10:00:00.000Z"),
+      updatedAt: new Date("2026-03-23T10:00:00.000Z"),
+    } as never);
+    workspaceRepository.updateWorkspaceSettings.mockResolvedValue({
+      id: "workspace-1",
+      name: "Household",
+      type: "personal",
+      timezone: "Europe/Warsaw",
+      baseCurrency: "PLN",
+      createdAt: new Date("2026-03-23T10:00:00.000Z"),
+      updatedAt: new Date("2026-05-01T10:00:00.000Z"),
+    } as never);
+
+    await expect(
+      auditedService.updateWorkspaceSettings(
+        "workspace-1",
+        { timezone: "Europe/Warsaw", baseCurrency: "PLN" },
+        "user-1",
+      ),
+    ).resolves.toMatchObject({ baseCurrency: "PLN" });
+
+    expect(
+      txWithSnapshot.savingsBalanceSnapshot.deleteMany,
+    ).toHaveBeenCalledWith({
+      where: { workspaceId: "workspace-1" },
+    });
+    expect(auditService.record).toHaveBeenCalledWith(
+      expect.objectContaining({
+        action: "SAVINGS_BALANCE_CLEARED",
+        workspaceId: "workspace-1",
+        userId: "user-1",
+        metadata: {
+          reason: "base_currency_changed",
+          previous_currency: "USD",
+          next_currency: "PLN",
+        },
+      }),
+      txWithSnapshot,
+    );
   });
 
   it("rejects an invalid workspace name before writing", async () => {

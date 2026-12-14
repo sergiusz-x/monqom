@@ -1,6 +1,26 @@
-import type { ApiGoal, ApiGoalOperation } from "@/types/api-contracts";
-import type { Goal, GoalOperation } from "@/types/goal";
+import type {
+  ApiGoal,
+  ApiGoalOperation,
+  ApiSavingsBalanceCheck,
+} from "@/types/api-contracts";
+import type {
+  Goal,
+  GoalOperation,
+  SavingsBalanceCheck,
+  SavingsBreakdown,
+  SavingsBreakdownSegment,
+} from "@/types/goal";
 import { getDateOnlyInTimeZone, parseDateOnlyParts } from "@/lib/date-only";
+
+const BREAKDOWN_GOAL_COLORS = [
+  "var(--chart-1)",
+  "var(--chart-2)",
+  "var(--chart-3)",
+  "var(--chart-4)",
+  "var(--chart-5)",
+];
+const OTHER_GOALS_COLOR = "var(--chart-6)";
+const UNASSIGNED_SAVINGS_COLOR = "var(--chart-7)";
 
 export function mapGoal(value: ApiGoal): Goal {
   return {
@@ -22,6 +42,110 @@ export function mapGoal(value: ApiGoal): Goal {
     operations: value.operations?.map(mapGoalOperation),
     createdAt: value.created_at,
     updatedAt: value.updated_at,
+  };
+}
+
+export function mapSavingsBalanceCheck(
+  value: ApiSavingsBalanceCheck,
+): SavingsBalanceCheck {
+  return {
+    currency: value.currency,
+    poolTotal: value.pool_total,
+    completedCount: value.completed_count,
+    completedTotal: value.completed_total,
+    excludedOtherCurrencyCount: value.excluded_other_currency_count,
+    actualBalance: value.actual_balance,
+    poolTotalAtCheck: value.pool_total_at_check,
+    checkedAt: value.checked_at,
+    difference: value.difference,
+    state: value.state,
+  };
+}
+
+export function buildSavingsBreakdown(
+  goals: Goal[],
+  balanceCheck: SavingsBalanceCheck | null,
+): SavingsBreakdown {
+  const currency =
+    balanceCheck?.currency ??
+    goals.find((goal) => !goal.archivedAt)?.currency ??
+    "";
+
+  const fundedGoals = goals
+    .filter(
+      (goal) =>
+        !goal.archivedAt &&
+        (!currency || goal.currency === currency) &&
+        goal.currentAmount > 0,
+    )
+    .sort(
+      (a, b) =>
+        b.currentAmount - a.currentAmount || a.name.localeCompare(b.name),
+    );
+
+  const rawSegments: Array<Omit<SavingsBreakdownSegment, "percentage">> = [];
+  const topGoals = fundedGoals.slice(0, 5);
+  topGoals.forEach((goal, index) => {
+    rawSegments.push({
+      key: `goal-${goal.id}`,
+      kind: "goal",
+      goalId: goal.id,
+      name: goal.name,
+      amount: goal.currentAmount,
+      color: BREAKDOWN_GOAL_COLORS[index] ?? OTHER_GOALS_COLOR,
+    });
+  });
+
+  const otherGoals = fundedGoals.slice(5);
+  if (otherGoals.length > 0) {
+    const otherCents = otherGoals.reduce(
+      (sum, goal) => sum + Math.round(goal.currentAmount * 100),
+      0,
+    );
+    if (otherCents > 0) {
+      rawSegments.push({
+        key: "other-goals",
+        kind: "other",
+        otherCount: otherGoals.length,
+        amount: Number((otherCents / 100).toFixed(2)),
+        color: OTHER_GOALS_COLOR,
+      });
+    }
+  }
+
+  if (
+    balanceCheck?.state === "unassigned" &&
+    balanceCheck.difference !== null &&
+    balanceCheck.difference > 0
+  ) {
+    rawSegments.push({
+      key: "unassigned",
+      kind: "unassigned",
+      amount: balanceCheck.difference,
+      color: UNASSIGNED_SAVINGS_COLOR,
+    });
+  }
+
+  const totalCents = rawSegments.reduce(
+    (sum, segment) => sum + Math.round(segment.amount * 100),
+    0,
+  );
+  const totalAmount = Number((totalCents / 100).toFixed(2));
+  const segments: SavingsBreakdownSegment[] = rawSegments.map((segment) => ({
+    ...segment,
+    percentage:
+      totalCents > 0
+        ? Number(
+            ((Math.round(segment.amount * 100) / totalCents) * 100).toFixed(2),
+          )
+        : 0,
+  }));
+
+  return {
+    currency,
+    totalAmount,
+    segments,
+    showBar: segments.length >= 2 && totalCents > 0,
   };
 }
 

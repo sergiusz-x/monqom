@@ -44,7 +44,7 @@ export interface InlineResponse20013 {
    * @type {number}
    * @memberof InlineResponse20013
    */
-  target_amount: number;
+  target_amount: number | null;
   /**
    *
    * @type {number}
@@ -62,13 +62,13 @@ export interface InlineResponse20013 {
    * @type {string}
    * @memberof InlineResponse20013
    */
-  target_date: string;
+  target_date: string | null;
   /**
    *
    * @type {string}
    * @memberof InlineResponse20013
    */
-  plan_start_month: string;
+  plan_start_month: string | null;
   /**
    *
    * @type {string}
@@ -86,19 +86,19 @@ export interface InlineResponse20013 {
    * @type {number}
    * @memberof InlineResponse20013
    */
-  remaining_amount: number;
+  remaining_amount: number | null;
   /**
    *
    * @type {number}
    * @memberof InlineResponse20013
    */
-  progress_percentage: number;
+  progress_percentage: number | null;
   /**
    *
    * @type {number}
    * @memberof InlineResponse20013
    */
-  remaining_months: number;
+  remaining_months: number | null;
   /**
    *
    * @type {number}

@@ -89,4 +89,84 @@ describe("goal plan calculator", () => {
       dateInTimeZone(new Date("2026-08-19T22:30:00.000Z"), "Europe/Warsaw"),
     ).toEqual(new Date("2026-08-20T00:00:00.000Z"));
   });
+
+  it("handles open savings funds without target amount or target date", () => {
+    expect(
+      calculateGoalPlan({
+        targetAmountCents: null,
+        initialAmountCents: 0,
+        depositedAmountCents: 0,
+        withdrawnAmountCents: 0,
+        targetDate: null,
+        planStartMonth: null,
+        today,
+      }),
+    ).toEqual({
+      currentAmountCents: 0,
+      remainingAmountCents: null,
+      progressPercentage: null,
+      remainingMonths: null,
+      recommendedMonthlyAmountCents: null,
+      status: "active",
+    });
+
+    expect(
+      calculateGoalPlan({
+        targetAmountCents: null,
+        initialAmountCents: 500_00,
+        depositedAmountCents: 250_00,
+        withdrawnAmountCents: 100_00,
+        targetDate: null,
+        planStartMonth: null,
+        today,
+      }),
+    ).toEqual({
+      currentAmountCents: 650_00,
+      remainingAmountCents: null,
+      progressPercentage: null,
+      remainingMonths: null,
+      recommendedMonthlyAmountCents: null,
+      status: "active",
+    });
+  });
+
+  it("handles target-only goals without a deadline", () => {
+    expect(
+      calculateGoalPlan({
+        targetAmountCents: 1000_00,
+        initialAmountCents: 250_00,
+        depositedAmountCents: 0,
+        withdrawnAmountCents: 0,
+        targetDate: null,
+        planStartMonth: null,
+        today,
+      }),
+    ).toEqual({
+      currentAmountCents: 250_00,
+      remainingAmountCents: 750_00,
+      progressPercentage: 25,
+      remainingMonths: null,
+      recommendedMonthlyAmountCents: null,
+      status: "active",
+    });
+
+    expect(
+      calculateGoalPlan({
+        targetAmountCents: 1000_00,
+        initialAmountCents: 1000_00,
+        depositedAmountCents: 0,
+        withdrawnAmountCents: 0,
+        targetDate: null,
+        planStartMonth: null,
+        today,
+      }),
+    ).toEqual({
+      currentAmountCents: 1000_00,
+      remainingAmountCents: 0,
+      progressPercentage: 100,
+      remainingMonths: null,
+      recommendedMonthlyAmountCents: null,
+      status: "completed",
+    });
+  });
 });

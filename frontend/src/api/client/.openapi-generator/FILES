@@ -53,6 +53,7 @@ model/inline-response20013.ts
 model/inline-response20014.ts
 model/inline-response20015.ts
 model/inline-response20016.ts
+model/inline-response20017.ts
 model/inline-response2002.ts
 model/inline-response2003.ts
 model/inline-response2004.ts
@@ -63,6 +64,7 @@ model/inline-response2008.ts
 model/inline-response2009.ts
 model/inline-response201.ts
 model/inline-response2011.ts
+model/inline-response2012.ts
 model/inline-response400.ts
 model/integration-creator-response-dto.ts
 model/integration-credential-response-dto.ts
@@ -75,9 +77,12 @@ model/reset-password-dto.ts
 model/revoked-integration-credential-response-dto.ts
 model/rotate-integration-credential-dto.ts
 model/rotated-integration-credential-response-dto.ts
+model/split-deposit-dto.ts
+model/split-deposit-item-dto.ts
 model/token-dto.ts
 model/transaction-body-dto.ts
 model/update-goal-dto.ts
+model/update-savings-balance-dto.ts
 model/update-user-profile-dto.ts
 model/update-workspace-dto.ts
 model/workspaces-workspace-id-categories-children.ts

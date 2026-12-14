@@ -172,16 +172,16 @@ const goal = object(
     id: string(),
     workspace_id: string(),
     name: string(),
-    target_amount: number(),
+    target_amount: number(true),
     initial_amount: number(),
     currency: string(),
-    target_date: string("date"),
-    plan_start_month: string(),
+    target_date: string("date", true),
+    plan_start_month: string(undefined, true),
     archived_at: string("date-time", true),
     current_amount: number(),
-    remaining_amount: number(),
-    progress_percentage: number(),
-    remaining_months: integer(),
+    remaining_amount: number(true),
+    progress_percentage: number(true),
+    remaining_months: integer(true),
     recommended_monthly_amount: number(true),
     status: { type: "string", enum: ["active", "completed", "overdue"] },
     operations: array(goalOperation),
@@ -208,6 +208,27 @@ const goal = object(
     "updated_at",
   ],
 );
+const savingsBalanceCheck = object({
+  currency: string(),
+  pool_total: number(),
+  completed_count: integer(),
+  completed_total: number(),
+  excluded_other_currency_count: integer(),
+  actual_balance: number(true),
+  pool_total_at_check: number(true),
+  checked_at: string("date-time", true),
+  difference: number(true),
+  state: {
+    type: "string",
+    enum: ["unset", "unassigned", "matched", "over_allocated", "stale"],
+  },
+});
+const goalSplitDeposit = object({
+  date: string("date"),
+  note: string(undefined, true),
+  total_amount: number(),
+  operations: array(goalOperation),
+});
 
 function response(schema: Schema, status = 200) {
   return ApiResponse({ status, schema });
@@ -283,3 +304,7 @@ export const ApiGoalResponse = (many = false, status = 200) =>
   response(many ? array(goal) : goal, status);
 export const ApiGoalOperationResponse = (status = 200) =>
   response(goalOperation, status);
+export const ApiSavingsBalanceCheckResponse = (status = 200) =>
+  response(savingsBalanceCheck, status);
+export const ApiGoalSplitDepositResponse = (status = 201) =>
+  response(goalSplitDeposit, status);

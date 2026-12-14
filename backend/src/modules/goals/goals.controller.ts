@@ -8,6 +8,7 @@ import {
   Param,
   Patch,
   Post,
+  Put,
   Query,
   UseGuards,
 } from "@nestjs/common";
@@ -22,13 +23,17 @@ import {
   CreateGoalDto,
   GoalOperationDto,
   ListGoalsQueryDto,
+  SplitDepositDto,
   UpdateGoalDto,
+  UpdateSavingsBalanceDto,
 } from "./goals.dto";
 import { GOALS_BASE_ROUTE } from "./goals.routes";
 import { GoalsService } from "./goals.service";
 import {
   ApiGoalOperationResponse,
   ApiGoalResponse,
+  ApiGoalSplitDepositResponse,
+  ApiSavingsBalanceCheckResponse,
 } from "../../shared/openapi/response-schemas";
 import {
   CurrentUserId,
@@ -52,6 +57,48 @@ export class GoalsController {
       workspaceId,
       query.include_archived === "true",
     );
+  }
+
+  @Get("balance-check")
+  @ApiSavingsBalanceCheckResponse()
+  getBalanceCheck(@CurrentWorkspaceId() workspaceId: string) {
+    return this.goalsService.getBalanceCheck(workspaceId);
+  }
+
+  @Put("balance-check")
+  @UseGuards(WorkspaceRoleGuard)
+  @RequireWorkspaceRole("admin")
+  @ApiSavingsBalanceCheckResponse()
+  updateBalanceCheck(
+    @Body() body: UpdateSavingsBalanceDto,
+    @CurrentWorkspaceId() workspaceId: string,
+    @CurrentUserId() userId: string,
+  ) {
+    return this.goalsService.updateBalanceCheck(workspaceId, userId, body);
+  }
+
+  @Delete("balance-check")
+  @UseGuards(WorkspaceRoleGuard)
+  @RequireWorkspaceRole("admin")
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async clearBalanceCheck(
+    @CurrentWorkspaceId() workspaceId: string,
+    @CurrentUserId() userId: string,
+  ): Promise<void> {
+    await this.goalsService.clearBalanceCheck(workspaceId, userId);
+  }
+
+  @Post("split-deposit")
+  @UseGuards(WorkspaceRoleGuard)
+  @RequireWorkspaceRole("admin")
+  @ApiGoalSplitDepositResponse(HttpStatus.CREATED)
+  @HttpCode(HttpStatus.CREATED)
+  createSplitDeposit(
+    @Body() body: SplitDepositDto,
+    @CurrentWorkspaceId() workspaceId: string,
+    @CurrentUserId() userId: string,
+  ) {
+    return this.goalsService.createSplitDeposit(workspaceId, userId, body);
   }
 
   @Get(":goalId")

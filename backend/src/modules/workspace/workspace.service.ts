@@ -125,11 +125,10 @@ export class WorkspaceService {
           throw new NotFoundException(WORKSPACE_NOT_FOUND_MESSAGE);
         }
 
-        if (
-          baseCurrency !== undefined &&
-          baseCurrency !== workspace.baseCurrency &&
-          workspace.baseCurrencyLocked
-        ) {
+        const baseCurrencyChanged =
+          baseCurrency !== undefined && baseCurrency !== workspace.baseCurrency;
+
+        if (baseCurrencyChanged && workspace.baseCurrencyLocked) {
           throw new ConflictException({
             code: WORKSPACE_BASE_CURRENCY_LOCKED_CODE,
             message: WORKSPACE_BASE_CURRENCY_LOCKED_MESSAGE,
@@ -146,6 +145,14 @@ export class WorkspaceService {
           tx,
         );
 
+        let clearedBalanceSnapshot = false;
+        if (baseCurrencyChanged) {
+          const deletedSnapshots = await tx.savingsBalanceSnapshot.deleteMany({
+            where: { workspaceId: normalizedWorkspaceId },
+          });
+          clearedBalanceSnapshot = deletedSnapshots.count > 0;
+        }
+
         if (userId) {
           await this.audit?.record(
             {
@@ -157,13 +164,28 @@ export class WorkspaceService {
               metadata: {
                 name_changed: name !== undefined,
                 timezone_changed: timezone !== workspace.timezone,
-                base_currency_changed:
-                  baseCurrency !== undefined &&
-                  baseCurrency !== workspace.baseCurrency,
+                base_currency_changed: baseCurrencyChanged,
               },
             },
             tx,
           );
+          if (clearedBalanceSnapshot) {
+            await this.audit?.record(
+              {
+                action: AUDIT_ACTIONS.SAVINGS_BALANCE_CLEARED,
+                workspaceId: normalizedWorkspaceId,
+                userId,
+                entityType: AUDIT_ENTITY_TYPES.WORKSPACE,
+                entityId: normalizedWorkspaceId,
+                metadata: {
+                  reason: "base_currency_changed",
+                  previous_currency: workspace.baseCurrency,
+                  next_currency: baseCurrency,
+                },
+              },
+              tx,
+            );
+          }
         }
 
         return {

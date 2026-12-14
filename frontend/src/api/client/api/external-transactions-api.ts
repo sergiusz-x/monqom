@@ -44,13 +44,13 @@ import {
 // @ts-ignore
 import type { ExternalTransactionBodyDto } from "../model";
 // @ts-ignore
-import type { InlineResponse20014 } from "../model";
-// @ts-ignore
 import type { InlineResponse20015 } from "../model";
 // @ts-ignore
 import type { InlineResponse20016 } from "../model";
 // @ts-ignore
-import type { InlineResponse2011 } from "../model";
+import type { InlineResponse20017 } from "../model";
+// @ts-ignore
+import type { InlineResponse2012 } from "../model";
 // @ts-ignore
 import type { InlineResponse400 } from "../model";
 /**
@@ -480,7 +480,7 @@ export const ExternalTransactionsApiFp = function (
       (
         axios?: AxiosInstance,
         basePath?: string,
-      ) => AxiosPromise<Array<InlineResponse20015>>
+      ) => AxiosPromise<Array<InlineResponse20016>>
     > {
       const localVarAxiosArgs =
         await localVarAxiosParamCreator.externalCategories(
@@ -512,7 +512,7 @@ export const ExternalTransactionsApiFp = function (
       (
         axios?: AxiosInstance,
         basePath?: string,
-      ) => AxiosPromise<InlineResponse20014>
+      ) => AxiosPromise<InlineResponse20015>
     > {
       const localVarAxiosArgs = await localVarAxiosParamCreator.externalCreate(
         workspaceId,
@@ -576,7 +576,7 @@ export const ExternalTransactionsApiFp = function (
       (
         axios?: AxiosInstance,
         basePath?: string,
-      ) => AxiosPromise<InlineResponse2011>
+      ) => AxiosPromise<InlineResponse2012>
     > {
       const localVarAxiosArgs = await localVarAxiosParamCreator.externalGet(
         externalId,
@@ -604,7 +604,7 @@ export const ExternalTransactionsApiFp = function (
       (
         axios?: AxiosInstance,
         basePath?: string,
-      ) => AxiosPromise<Array<InlineResponse20016>>
+      ) => AxiosPromise<Array<InlineResponse20017>>
     > {
       const localVarAxiosArgs =
         await localVarAxiosParamCreator.externalPaymentSources(
@@ -640,7 +640,7 @@ export const ExternalTransactionsApiFp = function (
       (
         axios?: AxiosInstance,
         basePath?: string,
-      ) => AxiosPromise<InlineResponse2011>
+      ) => AxiosPromise<InlineResponse2012>
     > {
       const localVarAxiosArgs = await localVarAxiosParamCreator.externalUpdate(
         externalId,
@@ -681,7 +681,7 @@ export const ExternalTransactionsApiFactory = function (
     externalCategories(
       workspaceId: string,
       options?: any,
-    ): AxiosPromise<Array<InlineResponse20015>> {
+    ): AxiosPromise<Array<InlineResponse20016>> {
       return localVarFp
         .externalCategories(workspaceId, options)
         .then((request) => request(axios, basePath));
@@ -700,7 +700,7 @@ export const ExternalTransactionsApiFactory = function (
       externalTransactionBodyDto: ExternalTransactionBodyDto,
       idempotencyKey?: string,
       options?: any,
-    ): AxiosPromise<InlineResponse20014> {
+    ): AxiosPromise<InlineResponse20015> {
       return localVarFp
         .externalCreate(
           workspaceId,
@@ -749,7 +749,7 @@ export const ExternalTransactionsApiFactory = function (
       externalId: string,
       workspaceId: string,
       options?: any,
-    ): AxiosPromise<InlineResponse2011> {
+    ): AxiosPromise<InlineResponse2012> {
       return localVarFp
         .externalGet(externalId, workspaceId, options)
         .then((request) => request(axios, basePath));
@@ -764,7 +764,7 @@ export const ExternalTransactionsApiFactory = function (
     externalPaymentSources(
       workspaceId: string,
       options?: any,
-    ): AxiosPromise<Array<InlineResponse20016>> {
+    ): AxiosPromise<Array<InlineResponse20017>> {
       return localVarFp
         .externalPaymentSources(workspaceId, options)
         .then((request) => request(axios, basePath));
@@ -787,7 +787,7 @@ export const ExternalTransactionsApiFactory = function (
       workspaceId: string,
       externalTransactionBodyDto: ExternalTransactionBodyDto,
       options?: any,
-    ): AxiosPromise<InlineResponse2011> {
+    ): AxiosPromise<InlineResponse2012> {
       return localVarFp
         .externalUpdate(
           externalId,
