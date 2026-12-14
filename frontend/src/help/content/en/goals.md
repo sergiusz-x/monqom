@@ -13,7 +13,7 @@ Savings goals let you organize what your savings are for, see how much you have 
 At the top of **Goals**, the summary card shows your **Total saved** across all active and completed non-archived goals in your workspace currency, along with a visual breakdown.
 
 - **Completed goals** stay in your total savings until you archive them. When you mark a goal complete, archive it once you have spent the money or no longer want it included in active savings.
-- Use **Compare with actual savings** when you want to check how your Monqom goals match the real balance in your bank savings account (for example, to spot bank interest or unassigned funds and assign them in one step). Monqom never syncs balances automatically from banks.
+- Use **Check savings balance** when you want to check how your Monqom goals match the real balance in your bank savings account (for example, to spot bank interest or unassigned funds and assign them in one step). Monqom never syncs balances automatically from banks.
 
 ## Create a goal or open savings fund
 
@@ -33,13 +33,13 @@ At the top of **Goals**, the summary card shows your **Total saved** across all 
 
 ## Add savings across one or multiple goals
 
-1. From **Goals**, choose **Add savings** to split a transfer across one or multiple goals in a single step, or open an individual goal to deposit or withdraw money.
+1. From **Goals**, choose **Split a deposit** to split a transfer across one or multiple goals in a single step, or open an individual goal to deposit or withdraw money.
 
-[![Goal details with the Add savings button highlighted](/marketing/screenshots/en/help-goal-deposit-light.png)](/marketing/screenshots/en/help-goal-deposit-light.png)
+[![Goal details with the Add deposit button highlighted](/marketing/screenshots/en/help-goal-deposit-light.png)](/marketing/screenshots/en/help-goal-deposit-light.png)
 
-2. Optionally enter the total transfer amount or choose **Fill from monthly plan** to populate remaining amounts planned for this month.
+2. Optionally enter the total transfer amount or choose **Fill active goals from this month's plan** to populate remaining amounts planned for this month.
 3. Review each goal's amount, choose the date, add an optional note, then select **Save**.
 
 [![Form for recording a goal deposit](/marketing/screenshots/en/help-goal-deposit-form-light.png)](/marketing/screenshots/en/help-goal-deposit-form-light.png)
 
-You can edit or delete individual deposits and withdrawals on the goal page. An amount in the [monthly plan](/help/en/monthly-plan/) does not create a deposit; use **Add savings** when you actually set money aside.
+You can edit or delete individual deposits and withdrawals on the goal page. An amount in the [monthly plan](/help/en/monthly-plan/) does not create a deposit; use **Split a deposit** when you actually set money aside.

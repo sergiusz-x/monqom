@@ -13,7 +13,7 @@ Cele oszczędnościowe pomagają uporządkować, na co zbierasz, podejrzeć łą
 Na górze strony **Cele** karta podsumowania pokazuje **Łącznie odłożono** ze wszystkich aktywnych i ukończonych niezarchiwizowanych celów w walucie przestrzeni oraz czytelny podział środków.
 
 - **Ukończone cele** wliczają się do sumy oszczędności, dopóki ich nie zarchiwizujesz. Gdy zrealizujesz cel i wydasz środki, zarchiwizuj go zamiast wypłacać saldo do zera.
-- Użyj opcji **Porównaj ze stanem oszczędności**, aby zestawić sumę celów w Monqom z faktycznym saldem konta oszczędnościowego w banku (np. aby wyłapać odsetki lub nadwyżkę i przypisać je jednym kliknięciem). Monqom nie pobiera automatycznie sald z banków.
+- Użyj opcji **Sprawdź saldo oszczędności**, aby zestawić sumę celów w Monqom z faktycznym saldem konta oszczędnościowego w banku (np. aby wyłapać odsetki lub nadwyżkę i przypisać je jednym kliknięciem). Monqom nie pobiera automatycznie sald z banków.
 
 ## Utwórz cel albo otwarty fundusz
 
@@ -33,13 +33,13 @@ Na górze strony **Cele** karta podsumowania pokazuje **Łącznie odłożono** z
 
 ## Odłóż pieniądze na jeden lub kilka celów naraz
 
-1. Na liście **Cele** wybierz **Odłóż pieniądze**, aby rozdzielić przelew między jeden albo kilka celów w jednym kroku, albo otwórz pojedynczy cel, aby zapisać wpłatę lub wypłatę.
+1. Na liście **Cele** wybierz **Dodaj wpłatę**, aby rozdzielić przelew między jeden albo kilka celów w jednym kroku, albo otwórz pojedynczy cel, aby zapisać wpłatę lub wypłatę.
 
-[![Szczegóły celu z zaznaczonym przyciskiem Odłóż pieniądze](/marketing/screenshots/pl/help-goal-deposit-light.png)](/marketing/screenshots/pl/help-goal-deposit-light.png)
+[![Szczegóły celu z zaznaczonym przyciskiem Dodaj wpłatę](/marketing/screenshots/pl/help-goal-deposit-light.png)](/marketing/screenshots/pl/help-goal-deposit-light.png)
 
-2. Opcjonalnie wpisz kwotę przelewu albo użyj **Uzupełnij z planu miesięcznego**, aby wstawić pozostałe kwoty zaplanowane na ten miesiąc.
+2. Opcjonalnie wpisz kwotę przelewu albo użyj **Uzupełnij aktywne cele z planu na ten miesiąc**, aby wstawić pozostałe kwoty zaplanowane na ten miesiąc.
 3. Sprawdź kwoty przy wybranych celach, ustaw datę, opcjonalnie dodaj notatkę i wybierz **Zapisz**.
 
 [![Okno wpisywania wpłaty na cel](/marketing/screenshots/pl/help-goal-deposit-form-light.png)](/marketing/screenshots/pl/help-goal-deposit-form-light.png)
 
-Pojedyncze wpłaty i wypłaty możesz później edytować lub usunąć w historii celu. Kwota zaplanowana w [planie miesiąca](/help/pl/monthly-plan/) nie tworzy wpłaty — użyj przycisku **Odłóż pieniądze**, gdy faktycznie odkładasz środki.
+Pojedyncze wpłaty i wypłaty możesz później edytować lub usunąć w historii celu. Kwota zaplanowana w [planie miesiąca](/help/pl/monthly-plan/) nie tworzy wpłaty — użyj przycisku **Dodaj wpłatę**, gdy faktycznie odkładasz środki.
