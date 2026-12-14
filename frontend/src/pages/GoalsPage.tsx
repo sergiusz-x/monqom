@@ -124,7 +124,7 @@ export default function GoalsPage() {
                   setAddSavingsState({ open: true, initialTransferCents: null })
                 }
               >
-                {t("goals.addOperationButton")}
+                {t("goals.splitDepositButton")}
               </Button>
             ) : null}
             <Button

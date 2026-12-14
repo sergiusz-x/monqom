@@ -33,11 +33,7 @@ export function BalanceCheckModal({
 }: BalanceCheckModalProps) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const [amount, setAmount] = useState<number | null>(() =>
-    balanceCheck.actualBalance !== null
-      ? Math.round(balanceCheck.actualBalance * 100)
-      : Math.round(balanceCheck.poolTotal * 100),
-  );
+  const [amount, setAmount] = useState<number | null>(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 

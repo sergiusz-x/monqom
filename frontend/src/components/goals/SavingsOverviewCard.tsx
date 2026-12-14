@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AlertCircle, CheckCircle2, Info, Scale } from "lucide-react";
 import { Button, SectionCard } from "@monqom/ui";
@@ -39,7 +38,6 @@ export function SavingsOverviewCard({
   const { t } = useTranslation();
   const user = useOptionalAuth()?.user;
   const { isRevealed, revealAll } = useSalaryPrivacy();
-  const [activeSegment, setActiveSegment] = useState<string | null>(null);
   const breakdown = buildSavingsBreakdown(goals, balanceCheck);
   const diffMasked = Boolean(
     user?.hideSalaryAmounts &&
@@ -64,7 +62,11 @@ export function SavingsOverviewCard({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-sm text-muted-foreground">
-            {t("goals.totalSaved")}
+            {t(
+              balanceCheck.state === "unassigned"
+                ? "goals.assignedToGoals"
+                : "goals.totalSaved",
+            )}
           </p>
           <p className="mt-1">
             <SensitiveSavingsAmount
@@ -262,27 +264,33 @@ export function SavingsOverviewCard({
 
       {breakdown.showBar ? (
         <div className="space-y-3 pt-1">
+          {balanceCheck.state === "unassigned" ? (
+            <p className="flex flex-wrap items-baseline gap-1 text-xs text-muted-foreground">
+              <span>{t("goals.breakdownTotal")}</span>
+              <SensitiveSavingsAmount
+                revealId="goals-breakdown-total"
+                value={formatCurrency(
+                  breakdown.totalAmount,
+                  breakdown.currency,
+                )}
+                className="font-medium tabular-nums text-foreground"
+              />
+            </p>
+          ) : null}
           <div
             role="img"
             aria-label={t("goals.breakdownLabel")}
             className="flex h-3 w-full overflow-hidden rounded-full bg-muted"
-            onMouseLeave={() => setActiveSegment(null)}
           >
             {breakdown.segments.map((segment) => (
               <div
                 key={segment.key}
                 data-segment={segment.key}
-                className={cn(
-                  "h-full transition-opacity",
-                  activeSegment && activeSegment !== segment.key
-                    ? "opacity-35"
-                    : "opacity-100",
-                )}
+                className="h-full"
                 style={{
                   width: `${segment.percentage}%`,
                   backgroundColor: segment.color,
                 }}
-                onMouseEnter={() => setActiveSegment(segment.key)}
               />
             ))}
           </div>
@@ -291,35 +299,17 @@ export function SavingsOverviewCard({
               const label = segmentLabel(segment);
               return (
                 <li key={segment.key}>
-                  <div
-                    className={cn(
-                      "flex w-full items-center justify-between gap-2 rounded-md px-2 py-1.5 text-xs transition-colors",
-                      activeSegment === segment.key
-                        ? "bg-muted/80"
-                        : "hover:bg-muted/50",
-                    )}
-                    onMouseEnter={() => setActiveSegment(segment.key)}
-                    onMouseLeave={() => setActiveSegment(null)}
-                  >
-                    <button
-                      type="button"
-                      aria-pressed={activeSegment === segment.key}
-                      onFocus={() => setActiveSegment(segment.key)}
-                      onBlur={() => setActiveSegment(null)}
-                      onClick={() =>
-                        setActiveSegment((current) =>
-                          current === segment.key ? null : segment.key,
-                        )
-                      }
-                      className="flex min-w-0 flex-1 items-center gap-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    >
+                  <div className="flex w-full items-start justify-between gap-2 rounded-md px-2 py-1.5 text-xs">
+                    <span className="flex min-w-0 flex-1 items-baseline gap-2 text-left">
                       <span
                         aria-hidden="true"
                         className="size-2.5 shrink-0 rounded-full"
                         style={{ backgroundColor: segment.color }}
                       />
-                      <span className="truncate font-medium">{label}</span>
-                    </button>
+                      <span className="min-w-0 break-words font-medium">
+                        {label}
+                      </span>
+                    </span>
                     <span className="flex shrink-0 items-baseline gap-1.5 tabular-nums text-muted-foreground">
                       <SensitiveSavingsAmount
                         revealId={`goals-legend-${segment.key}`}

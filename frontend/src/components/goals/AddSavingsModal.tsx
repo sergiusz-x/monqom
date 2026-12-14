@@ -1,6 +1,8 @@
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+import { X } from "lucide-react";
+
 import {
   Alert,
   Button,
@@ -9,6 +11,7 @@ import {
   Modal,
   MoneyInput,
   PendingButton,
+  Select,
   Textarea,
 } from "@monqom/ui";
 import { goalsApi } from "@/api/contract";
@@ -20,7 +23,6 @@ import { getMonthInTimeZone } from "@/lib/date-only";
 import { formatCurrency } from "@/lib/money";
 import { queryKeys } from "@/lib/query-client";
 import type { Goal } from "@/types/goal";
-import { SensitiveSavingsAmount } from "./SensitiveSavingsAmount";
 
 interface MonthlyPlanAllocationSummary {
   goal_id: string | null;
@@ -65,14 +67,32 @@ export function AddSavingsModal({
   const user = useOptionalAuth()?.user;
   const { isRevealed, reveal, revealAll } = useSalaryPrivacy();
 
+  const [amounts, setAmounts] = useState<Record<string, number | null>>({});
   const [transferTotal, setTransferTotal] = useState<number | null>(
     initialTransferCents,
   );
-  const [amounts, setAmounts] = useState<Record<string, number | null>>({});
   const [date, setDate] = useState(maxDate);
   const [note, setNote] = useState("");
-  const [showCompleted, setShowCompleted] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<string[]>(() => {
+    const first = goals.find(
+      (goal) =>
+        !goal.archivedAt &&
+        goal.currency === currency &&
+        goal.status !== "completed",
+    );
+    const fallback = goals.find(
+      (goal) => !goal.archivedAt && goal.currency === currency,
+    );
+    return first ? [first.id] : fallback ? [fallback.id] : [];
+  });
+  const [mode, setMode] = useState<"choose" | "form">("choose");
   const [planNotice, setPlanNotice] = useState<string | null>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  const scrollToNewGoal = useRef(false);
+  const [scrollEdges, setScrollEdges] = useState({
+    above: false,
+    below: false,
+  });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -98,18 +118,10 @@ export function AddSavingsModal({
     () => nonArchivedSameCurrency.filter((goal) => goal.status !== "completed"),
     [nonArchivedSameCurrency],
   );
-  const completedGoals = useMemo(
-    () => nonArchivedSameCurrency.filter((goal) => goal.status === "completed"),
-    [nonArchivedSameCurrency],
-  );
   const hasOtherCurrencyGoals = useMemo(
     () => goals.some((goal) => !goal.archivedAt && goal.currency !== currency),
     [currency, goals],
   );
-
-  const displayedGoals = showCompleted
-    ? [...activeGoals, ...completedGoals]
-    : activeGoals;
 
   const eligibleGoalIds = useMemo(
     () => new Set(activeGoals.map((goal) => goal.id)),
@@ -152,6 +164,35 @@ export function AddSavingsModal({
       false),
   );
 
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+
+    if (scrollToNewGoal.current) {
+      list.scrollTop = list.scrollHeight;
+      scrollToNewGoal.current = false;
+    }
+
+    const updateEdges = () => {
+      setScrollEdges({
+        above: list.scrollTop > 1,
+        below: list.scrollTop + list.clientHeight < list.scrollHeight - 1,
+      });
+    };
+    updateEdges();
+    const observer =
+      typeof ResizeObserver === "undefined"
+        ? null
+        : new ResizeObserver(updateEdges);
+    observer?.observe(list);
+    for (const child of list.children) observer?.observe(child);
+    list.addEventListener("scroll", updateEdges, { passive: true });
+    return () => {
+      observer?.disconnect();
+      list.removeEventListener("scroll", updateEdges);
+    };
+  }, [selectedIds, mode, hasMonthlyPlan, planQuery.isLoading]);
+
   function handleFillFromPlan() {
     setError(null);
     if (hidePlanAmounts) {
@@ -163,10 +204,21 @@ export function AddSavingsModal({
       return;
     }
     setPlanNotice(null);
+    setMode("form");
+    setSelectedIds((current) =>
+      Array.from(
+        new Set([
+          ...current.filter((id) => amounts[id] != null),
+          ...planAllocatableItems.map((item) => item.goal_id),
+        ]),
+      ),
+    );
     setAmounts((current) => {
       const next = { ...current };
       for (const item of planAllocatableItems) {
-        next[item.goal_id] = item.remaining_cents;
+        if (next[item.goal_id] == null) {
+          next[item.goal_id] = item.remaining_cents;
+        }
       }
       return next;
     });
@@ -175,6 +227,11 @@ export function AddSavingsModal({
   async function submit(event: FormEvent) {
     event.preventDefault();
     setError(null);
+
+    if (selectedIds.includes("")) {
+      setError(t("goals.chooseDepositGoal"));
+      return;
+    }
 
     const items = nonArchivedSameCurrency.flatMap((goal) => {
       const value = amounts[goal.id];
@@ -234,207 +291,300 @@ export function AddSavingsModal({
       onClose={onClose}
       preventClose={saving}
       ariaLabelledBy="add-savings-modal-title"
-      contentClassName="max-w-xl"
+      contentClassName="flex max-w-xl flex-col"
     >
       <form
         onSubmit={(event) => void submit(event)}
         noValidate
-        className="flex flex-col gap-4"
+        className="flex min-h-0 flex-col gap-4"
       >
         <div className="space-y-1">
           <h2 id="add-savings-modal-title" className="text-lg font-semibold">
-            {t("goals.splitDepositTitle")}
+            {t(
+              selectedIds.length > 1 && mode === "form"
+                ? "goals.splitDepositsTitle"
+                : "goals.splitDepositTitle",
+            )}
           </h2>
-          <p className="text-sm text-muted-foreground">
-            {t("goals.splitDepositDescription")}
-          </p>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2">
-          <FormField label={t("goals.transferTotalOptional")}>
-            <MoneyInput
-              currency={currency}
-              minorUnits={transferTotal}
-              onMinorUnitsChange={setTransferTotal}
-            />
-          </FormField>
-          <FormField label={t("goals.operationDate")} required>
-            <Input
-              type="date"
-              max={maxDate}
-              value={date}
-              onChange={(event) => setDate(event.target.value)}
-            />
-          </FormField>
-        </div>
-
-        {hasMonthlyPlan ? (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-muted/30 px-3 py-2">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={handleFillFromPlan}
-            >
-              {hidePlanAmounts
-                ? t("goals.revealMonthlyPlanToFill")
-                : t("goals.fillFromMonthlyPlan")}
-            </Button>
-            {planNotice ? (
-              <span className="text-xs text-muted-foreground">
-                {planNotice}
-              </span>
-            ) : null}
+        {mode === "choose" && (planQuery.isLoading || hasMonthlyPlan) ? (
+          <div className="space-y-3">
+            {planQuery.isLoading ? (
+              <p className="text-sm text-muted-foreground">
+                {t("goals.loadingDepositOptions")}
+              </p>
+            ) : (
+              <>
+                <p className="text-sm text-muted-foreground">
+                  {t("goals.chooseDepositMethod")}
+                </p>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="w-full justify-start"
+                  onClick={handleFillFromPlan}
+                >
+                  {hidePlanAmounts
+                    ? t("goals.revealMonthlyPlanToFill")
+                    : t("goals.fillFromMonthlyPlan")}
+                </Button>
+                {planNotice ? (
+                  <p className="text-sm text-muted-foreground">{planNotice}</p>
+                ) : null}
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="w-full justify-start"
+                  onClick={() => setMode("form")}
+                >
+                  {t("goals.enterDepositManually")}
+                </Button>
+              </>
+            )}
           </div>
-        ) : null}
-
-        <div className="max-h-72 space-y-2 overflow-y-auto pr-1">
-          {displayedGoals.map((goal) => {
-            const minor = amounts[goal.id] ?? null;
-            const currentCents = Math.round(goal.currentAmount * 100);
-            const targetCents =
-              goal.targetAmount !== null
-                ? Math.round(goal.targetAmount * 100)
-                : null;
-            const exceedsTarget =
-              targetCents !== null &&
-              minor !== null &&
-              minor > 0 &&
-              currentCents + minor > targetCents;
-
-            return (
+        ) : (
+          <>
+            <div className="relative flex min-h-0 shrink flex-col">
               <div
-                key={goal.id}
-                className="flex flex-col gap-2 rounded-lg border border-border p-3 sm:flex-row sm:items-center sm:justify-between"
+                ref={listRef}
+                role="region"
+                aria-label={t("goals.depositGoalsList")}
+                tabIndex={0}
+                className="min-h-0 max-h-[min(48dvh,24rem)] space-y-3 overflow-y-auto overscroll-contain rounded-lg pr-2 focus-visible:outline-2 focus-visible:outline-ring"
               >
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-medium">{goal.name}</p>
-                  <p className="flex flex-wrap items-baseline gap-1 text-xs text-muted-foreground">
-                    <SensitiveSavingsAmount
-                      revealId={`split-goal-current-${goal.id}`}
-                      value={formatCurrency(goal.currentAmount, goal.currency)}
-                    />
-                    {goal.targetAmount !== null ? (
-                      <>
-                        <span aria-hidden="true">/</span>
-                        <SensitiveSavingsAmount
-                          revealId={`split-goal-target-${goal.id}`}
-                          value={formatCurrency(
-                            goal.targetAmount,
-                            goal.currency,
-                          )}
-                        />
-                      </>
-                    ) : null}
-                  </p>
-                  {exceedsTarget ? (
-                    <p className="text-xs text-amber-700 dark:text-amber-300">
-                      {t("goals.exceedsGoalTarget")}
-                    </p>
-                  ) : null}
-                </div>
-                <div className="w-full sm:w-44 shrink-0">
-                  <FormField
-                    id={`split-goal-${goal.id}`}
-                    label={goal.name}
-                    className="[&>label]:sr-only space-y-0"
-                  >
-                    <MoneyInput
-                      currency={currency}
-                      minorUnits={minor}
-                      onMinorUnitsChange={(nextValue) =>
-                        setAmounts((prev) => ({
-                          ...prev,
-                          [goal.id]: nextValue,
-                        }))
-                      }
-                    />
-                  </FormField>
-                </div>
+                {selectedIds.map((id) => {
+                  const goal = nonArchivedSameCurrency.find(
+                    (item) => item.id === id,
+                  );
+                  if (!goal && id !== "") return null;
+                  const amount = amounts[id] ?? null;
+                  const exceedsTarget =
+                    goal != null &&
+                    goal.targetAmount !== null &&
+                    amount !== null &&
+                    goal.currentAmount * 100 + amount > goal.targetAmount * 100;
+                  return (
+                    <div
+                      key={id}
+                      className="rounded-lg border border-border p-3"
+                    >
+                      <div className="flex items-end gap-2">
+                        <div className="min-w-0 flex-1">
+                          <FormField label={t("goals.goalColumn")}>
+                            <Select
+                              value={id}
+                              onChange={(event) => {
+                                const nextId = event.target.value;
+                                setSelectedIds((current) =>
+                                  current.map((value) =>
+                                    value === id ? nextId : value,
+                                  ),
+                                );
+                                setAmounts((current) => {
+                                  const next = {
+                                    ...current,
+                                    [nextId]: current[id] ?? null,
+                                  };
+                                  delete next[id];
+                                  return next;
+                                });
+                              }}
+                            >
+                              <option value="" disabled>
+                                {t("goals.chooseDepositGoal")}
+                              </option>
+                              {nonArchivedSameCurrency
+                                .filter(
+                                  (item) =>
+                                    item.id === id ||
+                                    !selectedIds.includes(item.id),
+                                )
+                                .map((item) => (
+                                  <option key={item.id} value={item.id}>
+                                    {item.name}
+                                  </option>
+                                ))}
+                            </Select>
+                          </FormField>
+                        </div>
+                        <div className="w-36">
+                          <FormField label={t("goals.depositAmountColumn")}>
+                            <MoneyInput
+                              currency={currency}
+                              aria-label={
+                                goal
+                                  ? t("goals.depositAmountFor", {
+                                      goalName: goal.name,
+                                    })
+                                  : t("goals.depositAmountColumn")
+                              }
+                              disabled={!goal}
+                              minorUnits={amount}
+                              onMinorUnitsChange={(value) =>
+                                setAmounts((current) => ({
+                                  ...current,
+                                  [id]: value,
+                                }))
+                              }
+                            />
+                          </FormField>
+                        </div>
+                        {selectedIds.length > 1 ? (
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            className="h-10 w-10 text-muted-foreground"
+                            onClick={() => {
+                              setSelectedIds((current) =>
+                                current.filter((value) => value !== id),
+                              );
+                              setAmounts((current) => {
+                                const next = { ...current };
+                                delete next[id];
+                                return next;
+                              });
+                            }}
+                            aria-label={t("goals.removeDepositGoal")}
+                          >
+                            <X aria-hidden="true" />
+                          </Button>
+                        ) : null}
+                      </div>
+                      {exceedsTarget ? (
+                        <p className="mt-2 text-xs text-amber-700 dark:text-amber-300">
+                          {t("goals.exceedsGoalTarget")}
+                        </p>
+                      ) : null}
+                    </div>
+                  );
+                })}
               </div>
-            );
-          })}
-        </div>
-
-        {completedGoals.length > 0 ? (
-          <div>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => setShowCompleted((value) => !value)}
-            >
-              {t("goals.showCompletedGoals", { count: completedGoals.length })}
-            </Button>
-          </div>
-        ) : null}
-
-        {hasOtherCurrencyGoals ? (
-          <p className="text-xs text-muted-foreground">
-            {t("goals.otherCurrencySplitNote")}
-          </p>
-        ) : null}
-
-        <FormField label={t("goals.note")}>
-          <Textarea
-            rows={2}
-            maxLength={500}
-            value={note}
-            placeholder={t("goals.notePlaceholder")}
-            onChange={(event) => setNote(event.target.value)}
-          />
-        </FormField>
-
-        {error ? <Alert variant="error">{error}</Alert> : null}
-
-        <div className="sticky bottom-0 flex flex-col gap-3 border-t border-border bg-card pt-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="space-y-0.5 text-sm">
-            <div className="flex items-baseline gap-1.5">
-              <span className="text-muted-foreground">
-                {t("goals.allocatedSummary")}
-              </span>
-              <span className="font-semibold tabular-nums">
-                {formatCurrency(itemsSumCents / 100, currency)}
-              </span>
+              {scrollEdges.above ? (
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 top-0 h-6 bg-gradient-to-b from-card to-transparent"
+                />
+              ) : null}
+              {scrollEdges.below ? (
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-6 bg-gradient-to-t from-card to-transparent"
+                />
+              ) : null}
             </div>
-            {transferRemainingCents !== null ? (
-              <div
-                className={
-                  transferRemainingCents < 0
-                    ? "text-xs text-amber-700 dark:text-amber-300"
-                    : "text-xs text-muted-foreground"
-                }
+            {selectedIds.length < nonArchivedSameCurrency.length ? (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="self-start"
+                disabled={selectedIds.includes("")}
+                onClick={() => {
+                  scrollToNewGoal.current = true;
+                  setSelectedIds((current) => [...current, ""]);
+                }}
               >
-                {transferRemainingCents < 0
-                  ? t("goals.overTransferHelper")
-                  : t("goals.remainingToAssignHelper")}{" "}
-                <span className="font-medium tabular-nums">
-                  {formatCurrency(
-                    Math.abs(transferRemainingCents) / 100,
-                    currency,
-                  )}
-                </span>
-              </div>
+                {t("goals.addDepositGoal")}
+              </Button>
             ) : null}
-          </div>
-          <div className="flex justify-end gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              disabled={saving}
-              onClick={onClose}
-            >
-              {t("common.cancel")}
-            </Button>
-            <PendingButton
-              type="submit"
-              isPending={saving}
-              pendingLabel={t("goals.saving")}
-            >
-              {t("common.save")}
-            </PendingButton>
-          </div>
-        </div>
+            {hasOtherCurrencyGoals ? (
+              <p className="text-xs text-muted-foreground">
+                {t("goals.otherCurrencySplitNote")}
+              </p>
+            ) : null}
+            <details>
+              <summary className="cursor-pointer text-sm font-medium">
+                {t("goals.depositDetails")}
+              </summary>
+              <div className="mt-3 space-y-3">
+                <FormField
+                  label={t("goals.transferTotalOptional")}
+                  hint={t("goals.transferTotalHint")}
+                >
+                  <MoneyInput
+                    currency={currency}
+                    minorUnits={transferTotal}
+                    onMinorUnitsChange={setTransferTotal}
+                  />
+                </FormField>
+                <FormField label={t("goals.operationDate")} required>
+                  <Input
+                    type="date"
+                    max={maxDate}
+                    value={date}
+                    onChange={(event) => setDate(event.target.value)}
+                  />
+                </FormField>
+                <FormField label={t("goals.note")}>
+                  <Textarea
+                    rows={2}
+                    maxLength={500}
+                    value={note}
+                    placeholder={t("goals.notePlaceholder")}
+                    onChange={(event) => setNote(event.target.value)}
+                  />
+                </FormField>
+              </div>
+            </details>
+
+            {error ? <Alert variant="error">{error}</Alert> : null}
+
+            <div className="flex shrink-0 flex-col gap-3 border-t border-border bg-card pt-3 sm:flex-row sm:items-center sm:justify-between">
+              <div
+                aria-atomic="true"
+                aria-live="polite"
+                className="space-y-0.5 text-sm"
+              >
+                <div className="flex items-baseline gap-1.5">
+                  <span className="text-muted-foreground">
+                    {t("goals.allocatedSummary")}
+                  </span>
+                  <span className="font-semibold tabular-nums">
+                    {formatCurrency(itemsSumCents / 100, currency)}
+                  </span>
+                </div>
+                {transferRemainingCents !== null ? (
+                  <div
+                    className={
+                      transferRemainingCents < 0
+                        ? "text-xs text-amber-700 dark:text-amber-300"
+                        : "text-xs text-muted-foreground"
+                    }
+                  >
+                    {transferRemainingCents < 0
+                      ? t("goals.overTransferHelper")
+                      : t("goals.remainingToAssignHelper")}{" "}
+                    <span className="font-medium tabular-nums">
+                      {formatCurrency(
+                        Math.abs(transferRemainingCents) / 100,
+                        currency,
+                      )}
+                    </span>
+                  </div>
+                ) : null}
+              </div>
+              <div className="flex justify-end gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={saving}
+                  onClick={onClose}
+                >
+                  {t("common.cancel")}
+                </Button>
+                <PendingButton
+                  type="submit"
+                  isPending={saving}
+                  pendingLabel={t("goals.saving")}
+                >
+                  {t("common.save")}
+                </PendingButton>
+              </div>
+            </div>
+          </>
+        )}
       </form>
     </Modal>
   );

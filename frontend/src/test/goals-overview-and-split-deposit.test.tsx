@@ -209,6 +209,23 @@ describe("Goals overview, balance check, and split deposit", () => {
     ).toBeInTheDocument();
   });
 
+  it("distinguishes assigned savings from the breakdown total", () => {
+    mocks.balanceCheck = {
+      ...mocks.balanceCheck!,
+      state: "unassigned",
+      actualBalance: 7000,
+      difference: 1000,
+    };
+    renderGoalsPage();
+
+    expect(screen.getByText("Assigned to goals")).toBeInTheDocument();
+    const total = screen.getByText("Total in breakdown").parentElement;
+    expect(total).toHaveTextContent(/7[,. ]000[.,]00/);
+    expect(
+      screen.getAllByText("Emergency fund")[0]!.closest("button"),
+    ).toBeNull();
+  });
+
   it("saves actual balance check and supports stale clear flow without false over_allocated alarm", async () => {
     const user = userEvent.setup();
     mocks.updateBalanceCheck.mockResolvedValue({ data: {} });
@@ -216,12 +233,13 @@ describe("Goals overview, balance check, and split deposit", () => {
 
     const { rerender } = renderGoalsPage();
     await user.click(
-      screen.getByRole("button", { name: "Compare with actual savings" }),
+      screen.getByRole("button", { name: "Check savings balance" }),
     );
     const dialog = screen.getByRole("dialog", {
-      name: "Compare with actual savings",
+      name: "Check savings balance",
     });
     const input = within(dialog).getByLabelText("Actual savings balance");
+    expect(input).toHaveValue("");
     await user.clear(input);
     await user.type(input, "750000");
     await user.click(within(dialog).getByRole("button", { name: "Save" }));
@@ -260,7 +278,34 @@ describe("Goals overview, balance check, and split deposit", () => {
     );
   });
 
-  it("assigns unassigned savings and prefills from monthly plan using remaining_cents", async () => {
+  it("provides distinct labels and an optional transfer total for manual deposits", async () => {
+    const user = userEvent.setup();
+    renderGoalsPage();
+    await user.click(screen.getByRole("button", { name: "Split a deposit" }));
+    const dialog = await screen.findByRole("dialog", { name: "Add a deposit" });
+    await user.click(
+      await within(dialog).findByRole("button", { name: "Enter manually" }),
+    );
+    await user.click(
+      within(dialog).getByRole("button", { name: "+ Add another goal" }),
+    );
+    await user.selectOptions(
+      within(dialog).getAllByLabelText("Goal")[1]!,
+      "g2",
+    );
+    expect(
+      within(dialog).getByLabelText("Deposit amount for Emergency fund"),
+    ).toBeInTheDocument();
+    expect(
+      within(dialog).getByLabelText("Deposit amount for Holiday"),
+    ).toBeInTheDocument();
+    await user.click(within(dialog).getByText("Deposit details"));
+    expect(
+      within(dialog).getByLabelText("Bank or transfer total (optional)"),
+    ).toHaveValue("");
+  });
+
+  it("prefills planned amounts and validates an editable transfer total", async () => {
     const user = userEvent.setup();
     mocks.splitDeposit.mockResolvedValue({ data: {} });
     mocks.balanceCheck = {
@@ -271,30 +316,32 @@ describe("Goals overview, balance check, and split deposit", () => {
       checkedAt: "2026-08-19T10:00:00Z",
       difference: 620,
     };
-
     renderGoalsPage();
     await user.click(screen.getByRole("button", { name: /Assign.*620/ }));
-
-    const dialog = await screen.findByRole("dialog", { name: "Add savings" });
-    expect(
-      within(dialog).getByLabelText("Total transfer (optional helper)"),
-    ).toHaveValue("620.00");
-
+    const dialog = await screen.findByRole("dialog", { name: "Add a deposit" });
     await user.click(
-      within(dialog).getByRole("button", { name: "Fill from monthly plan" }),
+      await within(dialog).findByRole("button", {
+        name: "Fill active goals from this month's plan",
+      }),
     );
-
-    expect(within(dialog).getByLabelText("Emergency fund")).toHaveValue(
-      "500.00",
-    );
-    expect(within(dialog).getByLabelText("Holiday")).toHaveValue("120.00");
-    // Completed goal is hidden behind toggle by default
     expect(
-      within(dialog).queryByLabelText("Gravel bike"),
-    ).not.toBeInTheDocument();
-
+      within(dialog).getByLabelText("Deposit amount for Emergency fund"),
+    ).toHaveValue("500.00");
+    expect(
+      within(dialog).getByLabelText("Deposit amount for Holiday"),
+    ).toHaveValue("120.00");
+    await user.click(within(dialog).getByText("Deposit details"));
+    const total = within(dialog).getByLabelText(
+      "Bank or transfer total (optional)",
+    );
+    expect(total).toHaveValue("620.00");
+    await user.clear(total);
+    await user.type(total, "50000");
     await user.click(within(dialog).getByRole("button", { name: "Save" }));
-
+    expect(mocks.splitDeposit).not.toHaveBeenCalled();
+    await user.clear(total);
+    await user.type(total, "62000");
+    await user.click(within(dialog).getByRole("button", { name: "Save" }));
     await waitFor(() =>
       expect(mocks.splitDeposit).toHaveBeenCalledWith("w", {
         date: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
@@ -307,7 +354,41 @@ describe("Goals overview, balance check, and split deposit", () => {
     );
   });
 
-  it("masks goal/overview amounts with tap-to-reveal without navigating away and gates monthly plan prefill when privacy is enabled", async () => {
+  it("allows assigning only part of the unassigned balance", async () => {
+    const user = userEvent.setup();
+    mocks.splitDeposit.mockResolvedValue({ data: {} });
+    mocks.balanceCheck = {
+      ...mocks.balanceCheck!,
+      state: "unassigned",
+      actualBalance: 6620,
+      poolTotalAtCheck: 6000,
+      checkedAt: "2026-08-19T10:00:00Z",
+      difference: 620,
+    };
+    renderGoalsPage();
+    await user.click(screen.getByRole("button", { name: /Assign.*620/ }));
+    const dialog = await screen.findByRole("dialog", { name: "Add a deposit" });
+    await user.click(
+      await within(dialog).findByRole("button", { name: "Enter manually" }),
+    );
+    await user.type(
+      within(dialog).getByLabelText("Deposit amount for Emergency fund"),
+      "10000",
+    );
+    await user.click(within(dialog).getByText("Deposit details"));
+    await user.clear(
+      within(dialog).getByLabelText("Bank or transfer total (optional)"),
+    );
+    await user.click(within(dialog).getByRole("button", { name: "Save" }));
+    await waitFor(() =>
+      expect(mocks.splitDeposit).toHaveBeenCalledWith("w", {
+        date: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+        items: [{ goal_id: "g1", amount: 100 }],
+      }),
+    );
+  });
+
+  it("requires revealing the monthly plan before prefilling private amounts", async () => {
     mocks.hide = true;
     mocks.balanceCheck = {
       ...mocks.balanceCheck!,
@@ -319,35 +400,32 @@ describe("Goals overview, balance check, and split deposit", () => {
     };
     const user = userEvent.setup();
     renderGoalsPage();
-
-    // Assign button must not leak the hidden difference amount
     const assignButton = screen.getByRole("button", {
       name: "Assign unassigned",
     });
-    expect(assignButton).toBeInTheDocument();
-
-    // Tapping a blurred amount inside a GoalCard Link reveals it on the spot without navigating away
-    const maskedButtons = screen.getAllByRole("button", {
+    const masked = screen.getAllByRole("button", {
       name: "Reveal savings amount",
     });
-    expect(maskedButtons.length).toBeGreaterThan(2);
-    await user.click(maskedButtons[maskedButtons.length - 1]!);
+    expect(masked.length).toBeGreaterThan(2);
+    await user.click(masked[masked.length - 1]!);
     expect(screen.queryByText("Goal detail route")).not.toBeInTheDocument();
-
-    // Opening Add savings gates Fill from monthly plan behind explicit reveal first
     await user.click(assignButton);
-    const dialog = await screen.findByRole("dialog", { name: "Add savings" });
+    const dialog = await screen.findByRole("dialog", { name: "Add a deposit" });
     await user.click(
-      within(dialog).getByRole("button", {
-        name: "Reveal monthly plan to fill",
+      await within(dialog).findByRole("button", {
+        name: "Reveal monthly plan amounts",
       }),
     );
-    expect(within(dialog).getByLabelText("Emergency fund")).toHaveValue("");
+    expect(
+      within(dialog).queryByLabelText("Deposit amount for Emergency fund"),
+    ).not.toBeInTheDocument();
     await user.click(
-      within(dialog).getByRole("button", { name: "Fill from monthly plan" }),
+      within(dialog).getByRole("button", {
+        name: "Fill active goals from this month's plan",
+      }),
     );
-    expect(within(dialog).getByLabelText("Emergency fund")).toHaveValue(
-      "500.00",
-    );
+    expect(
+      within(dialog).getByLabelText("Deposit amount for Emergency fund"),
+    ).toHaveValue("500.00");
   });
 });
