@@ -2,31 +2,61 @@ export type GoalStatus = "active" | "completed" | "overdue";
 
 export interface GoalPlan {
   currentAmountCents: number;
-  remainingAmountCents: number;
-  progressPercentage: number;
-  remainingMonths: number;
+  remainingAmountCents: number | null;
+  progressPercentage: number | null;
+  remainingMonths: number | null;
   recommendedMonthlyAmountCents: number | null;
   status: GoalStatus;
 }
 
 export function calculateGoalPlan(input: {
-  targetAmountCents: number;
+  targetAmountCents: number | null;
   initialAmountCents: number;
   depositedAmountCents: number;
   withdrawnAmountCents: number;
-  targetDate: Date;
-  planStartMonth: Date;
+  targetDate: Date | null;
+  planStartMonth: Date | null;
   today: Date;
 }): GoalPlan {
   const currentAmountCents =
     input.initialAmountCents +
     input.depositedAmountCents -
     input.withdrawnAmountCents;
+
+  if (input.targetAmountCents === null) {
+    return {
+      currentAmountCents,
+      remainingAmountCents: null,
+      progressPercentage: null,
+      remainingMonths: null,
+      recommendedMonthlyAmountCents: null,
+      status: "active",
+    };
+  }
+
   const remainingAmountCents = Math.max(
     input.targetAmountCents - currentAmountCents,
     0,
   );
   const completed = currentAmountCents >= input.targetAmountCents;
+  const progressPercentage =
+    input.targetAmountCents === 0
+      ? 0
+      : Number(
+          ((currentAmountCents / input.targetAmountCents) * 100).toFixed(2),
+        );
+
+  if (input.targetDate === null) {
+    return {
+      currentAmountCents,
+      remainingAmountCents,
+      progressPercentage,
+      remainingMonths: null,
+      recommendedMonthlyAmountCents: null,
+      status: completed ? "completed" : "active",
+    };
+  }
+
   const overdue = compareDateOnly(input.targetDate, input.today) < 0;
   const status: GoalStatus = completed
     ? "completed"
@@ -34,7 +64,7 @@ export function calculateGoalPlan(input: {
       ? "overdue"
       : "active";
   const firstMonth = laterMonth(
-    input.planStartMonth,
+    input.planStartMonth ?? startOfUtcMonth(input.today),
     startOfUtcMonth(input.today),
   );
   const targetMonth = startOfUtcMonth(input.targetDate);
@@ -45,12 +75,7 @@ export function calculateGoalPlan(input: {
   return {
     currentAmountCents,
     remainingAmountCents,
-    progressPercentage:
-      input.targetAmountCents === 0
-        ? 0
-        : Number(
-            ((currentAmountCents / input.targetAmountCents) * 100).toFixed(2),
-          ),
+    progressPercentage,
     remainingMonths,
     recommendedMonthlyAmountCents: completed
       ? 0

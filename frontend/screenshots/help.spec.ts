@@ -7,7 +7,7 @@ const labels = {
     goals: "Cele oszczędnościowe",
     newGoal: "Nowy cel",
     holiday: "Wakacje",
-    add: "Odłóż pieniądze",
+    add: "Dodaj wpłatę",
     budgets: "Budżety",
     budgetAdd: "Dodaj budżet",
     budgetScope: "Zastosuj do",
@@ -22,7 +22,7 @@ const labels = {
     review: "Przejrzyj transakcje",
     purchase: "Kawa i śniadanie",
     light: "Przełącz motyw na Jasny",
-    goalName: "np. Ślub albo wakacje",
+    goalName: "np. Poduszka finansowa albo wakacje",
     sync: "Pobieraj z transakcji",
     details: "Szczegóły transakcji",
     assign: "Przypisz kategorię",
@@ -33,7 +33,7 @@ const labels = {
     goals: "Savings goals",
     newGoal: "New goal",
     holiday: "Holiday",
-    add: "Add savings",
+    add: "Add deposit",
     budgets: "Budgets",
     budgetAdd: "Add Budget",
     budgetScope: "Apply to",
@@ -48,7 +48,7 @@ const labels = {
     review: "Review transactions",
     purchase: "Coffee and breakfast",
     light: "Switch to Light theme",
-    goalName: "e.g. Wedding or holiday",
+    goalName: "e.g. Emergency fund or holiday",
     sync: "Use transactions",
     details: "Transaction details",
     assign: "Assign category",
@@ -65,7 +65,7 @@ async function capture(
   target: Locator,
 ) {
   await expect(target).toBeVisible();
-  await target.scrollIntoViewIfNeeded();
+  await expect(async () => target.scrollIntoViewIfNeeded()).toPass();
   const box = await target.boundingBox();
   if (!box)
     throw new Error("Cannot highlight an element without a bounding box");

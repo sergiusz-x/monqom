@@ -30,7 +30,7 @@ export interface UpdateGoalDto {
    * @type {number}
    * @memberof UpdateGoalDto
    */
-  target_amount?: number;
+  target_amount?: number | null;
   /**
    *
    * @type {number}
@@ -42,5 +42,11 @@ export interface UpdateGoalDto {
    * @type {string}
    * @memberof UpdateGoalDto
    */
-  target_date?: string;
+  target_date?: string | null;
+  /**
+   *
+   * @type {boolean}
+   * @memberof UpdateGoalDto
+   */
+  include_current_month?: boolean;
 }

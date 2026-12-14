@@ -93,4 +93,37 @@ describe("goal editing", () => {
     );
     expect(await screen.findByText("Saved goal")).toBeInTheDocument();
   });
+
+  it("can clear target_date back to null via PATCH", async () => {
+    mocks.update.mockResolvedValue({
+      data: {
+        id: "g",
+        workspace_id: "w",
+        name: "Holiday",
+        target_amount: 1200,
+        initial_amount: 100,
+        currency: "PLN",
+        target_date: null,
+        plan_start_month: null,
+        current_amount: 500,
+        remaining_amount: 700,
+        progress_percentage: 41.67,
+        remaining_months: null,
+        recommended_monthly_amount: null,
+        status: "active",
+      },
+    });
+    renderEdit();
+    await waitFor(() =>
+      expect(screen.getByLabelText("Goal name")).toHaveValue("Holiday"),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Clear" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+    await waitFor(() =>
+      expect(mocks.update).toHaveBeenCalledWith("g", "w", {
+        target_date: null,
+      }),
+    );
+    expect(await screen.findByText("Saved goal")).toBeInTheDocument();
+  });
 });

@@ -44,6 +44,7 @@ import { useToast } from "@/hooks/useToast";
 import { useWorkspace } from "@/hooks/useWorkspace";
 import { PageContainer, PageHeader } from "@/components/layout/PageLayout";
 import { GoalStatusBadge } from "@/components/goals/GoalStatusBadge";
+import { SensitiveSavingsAmount } from "@/components/goals/SensitiveSavingsAmount";
 import { WorkspaceErrorState } from "@/components/WorkspaceErrorState";
 import { cn } from "@/lib/utils";
 import type { GoalOperation, GoalOperationType } from "@/types/goal";
@@ -203,6 +204,14 @@ export default function GoalDetailPage() {
       </PageContainer>
     );
 
+  const headerDescription = goal.targetDate
+    ? t("goals.due", {
+        date: formatLongDate(goal.targetDate, i18n.language),
+      })
+    : goal.targetAmount !== null
+      ? t("goals.noDeadline")
+      : t("goals.openFundLabel");
+
   return (
     <PageContainer className="space-y-6">
       <PageHeader
@@ -215,9 +224,7 @@ export default function GoalDetailPage() {
           </Link>
         }
         title={goal.name}
-        description={t("goals.due", {
-          date: formatLongDate(goal.targetDate, i18n.language),
-        })}
+        description={headerDescription}
         actions={
           <ActionMenu
             ariaLabel={t("goals.actions")}
@@ -252,14 +259,35 @@ export default function GoalDetailPage() {
           />
         }
       />
+
+      {goal.status === "completed" && !goal.archivedAt ? (
+        <Alert
+          variant="success"
+          className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+        >
+          <span>{t("goals.completedLifecycleHint")}</span>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={pending}
+            onClick={() => setConfirm("archive")}
+          >
+            {t("goals.archiveGoalCta")}
+          </Button>
+        </Alert>
+      ) : null}
+
       {actionError ? <Alert variant="error">{actionError}</Alert> : null}
 
       <SectionCard className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <GoalStatusBadge status={goal.status} />
-          <span className="text-sm font-medium tabular-nums text-muted-foreground">
-            {goal.progressPercentage}%
-          </span>
+          {goal.progressPercentage !== null ? (
+            <span className="text-sm font-medium tabular-nums text-muted-foreground">
+              {goal.progressPercentage}%
+            </span>
+          ) : null}
         </div>
         <div>
           <p className="text-sm text-muted-foreground">
@@ -267,20 +295,36 @@ export default function GoalDetailPage() {
           </p>
           <div className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-1">
             <p className="text-3xl font-semibold tabular-nums sm:text-4xl">
-              {formatCurrency(goal.currentAmount, goal.currency)}
+              <SensitiveSavingsAmount
+                revealId={`goal-detail-current-${goal.id}`}
+                value={formatCurrency(goal.currentAmount, goal.currency)}
+              />
             </p>
-            <p className="text-sm text-muted-foreground">
-              / {formatCurrency(goal.targetAmount, goal.currency)}
-            </p>
+            {goal.targetAmount !== null ? (
+              <p className="flex items-baseline gap-1 text-sm text-muted-foreground">
+                <span aria-hidden="true">/</span>
+                <SensitiveSavingsAmount
+                  revealId={`goal-detail-target-${goal.id}`}
+                  value={formatCurrency(goal.targetAmount, goal.currency)}
+                  className="tabular-nums"
+                />
+              </p>
+            ) : null}
           </div>
-          <ProgressBar
-            value={goal.progressPercentage}
-            className="mt-4 h-2.5"
-            ariaLabel={t("goals.progressLabel", {
-              name: goal.name,
-              percent: goal.progressPercentage,
-            })}
-          />
+          {goal.targetAmount !== null ? (
+            <ProgressBar
+              value={goal.progressPercentage ?? 0}
+              className="mt-4 h-2.5"
+              ariaLabel={t("goals.progressLabel", {
+                name: goal.name,
+                percent: goal.progressPercentage ?? 0,
+              })}
+            />
+          ) : (
+            <p className="mt-3 text-sm text-muted-foreground">
+              {t("goals.openFundSummary")}
+            </p>
+          )}
         </div>
         {!goal.archivedAt ? (
           <div className="flex flex-wrap gap-2">
@@ -297,29 +341,72 @@ export default function GoalDetailPage() {
         ) : null}
         <div className="grid gap-5 border-t border-border pt-5 sm:grid-cols-2 sm:divide-x sm:divide-border">
           <div>
-            <p className="text-xs text-muted-foreground">
-              {t("goals.remaining")}
-            </p>
-            <p className="mt-1 text-lg font-semibold tabular-nums">
-              {formatCurrency(goal.remainingAmount, goal.currency)}
-            </p>
+            {goal.remainingAmount !== null ? (
+              <>
+                <p className="text-xs text-muted-foreground">
+                  {t("goals.remaining")}
+                </p>
+                <p className="mt-1 text-lg font-semibold tabular-nums">
+                  <SensitiveSavingsAmount
+                    revealId={`goal-detail-remaining-${goal.id}`}
+                    value={formatCurrency(goal.remainingAmount, goal.currency)}
+                  />
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="text-xs text-muted-foreground">
+                  {t("goals.targetSummary")}
+                </p>
+                <p className="mt-1 text-lg font-semibold">
+                  {t("goals.openFundNoCeiling")}
+                </p>
+              </>
+            )}
           </div>
           {goal.status === "active" ? (
             <div className="sm:pl-5">
-              <p className="text-xs text-muted-foreground">
-                {t("goals.monthlyNeeded")}
-              </p>
-              <p className="mt-1 text-lg font-semibold tabular-nums">
-                {goal.recommendedMonthlyAmount === null
-                  ? "-"
-                  : formatCurrency(
-                      goal.recommendedMonthlyAmount,
-                      goal.currency,
+              {goal.targetAmount === null ? (
+                <>
+                  <p className="text-xs text-muted-foreground">
+                    {t("goals.openFundLabel")}
+                  </p>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    {t("goals.openFundDescription")}
+                  </p>
+                </>
+              ) : goal.targetDate === null ? (
+                <>
+                  <p className="text-xs text-muted-foreground">
+                    {t("goals.noDeadline")}
+                  </p>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    {t("goals.targetOnlyHint")}
+                  </p>
+                </>
+              ) : (
+                <>
+                  <p className="text-xs text-muted-foreground">
+                    {t("goals.monthlyNeeded")}
+                  </p>
+                  <p className="mt-1 text-lg font-semibold tabular-nums">
+                    {goal.recommendedMonthlyAmount === null ? (
+                      "-"
+                    ) : (
+                      <SensitiveSavingsAmount
+                        revealId={`goal-detail-monthly-${goal.id}`}
+                        value={formatCurrency(
+                          goal.recommendedMonthlyAmount,
+                          goal.currency,
+                        )}
+                      />
                     )}
-              </p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                {t("goals.months", { count: goal.remainingMonths })}
-              </p>
+                  </p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    {t("goals.months", { count: goal.remainingMonths ?? 0 })}
+                  </p>
+                </>
+              )}
             </div>
           ) : goal.status === "overdue" ? (
             <div className="sm:pl-5">
@@ -412,17 +499,16 @@ export default function GoalDetailPage() {
                   </div>
                 </div>
                 <div className="flex items-center justify-between gap-2 sm:justify-end">
-                  <span
+                  <SensitiveSavingsAmount
+                    revealId={`goal-op-${operation.id}`}
+                    value={`${operation.type === "deposit" ? "+" : "-"}${formatCurrency(operation.amount, goal.currency)}`}
                     className={cn(
                       "font-semibold tabular-nums",
                       operation.type === "deposit"
                         ? "text-emerald-700 dark:text-emerald-300"
                         : "text-destructive",
                     )}
-                  >
-                    {operation.type === "deposit" ? "+" : "-"}
-                    {formatCurrency(operation.amount, goal.currency)}
-                  </span>
+                  />
                   {!goal.archivedAt ? (
                     <ActionMenu
                       ariaLabel={t("goals.operationActions")}
@@ -465,9 +551,11 @@ export default function GoalDetailPage() {
             <div>
               <p className="font-medium">{t("goals.openingBalance")}</p>
             </div>
-            <p className="font-semibold tabular-nums text-emerald-700 dark:text-emerald-300">
-              +{formatCurrency(goal.initialAmount, goal.currency)}
-            </p>
+            <SensitiveSavingsAmount
+              revealId={`goal-opening-${goal.id}`}
+              value={`+${formatCurrency(goal.initialAmount, goal.currency)}`}
+              className="font-semibold tabular-nums text-emerald-700 dark:text-emerald-300"
+            />
           </Card>
         ) : null}
       </SectionCard>

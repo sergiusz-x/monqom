@@ -20,7 +20,7 @@ describe("OperationDialog", () => {
     );
 
     expect(
-      screen.getByRole("heading", { name: "Add savings" }),
+      screen.getByRole("heading", { name: "Add deposit" }),
     ).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: "Deposit" })).toHaveAttribute(
       "aria-selected",

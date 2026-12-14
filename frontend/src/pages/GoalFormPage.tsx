@@ -52,14 +52,9 @@ export default function GoalFormPage() {
   const [name, setName] = useState("");
   const [targetAmount, setTargetAmount] = useState<number | null>(null);
   const [initialAmount, setInitialAmount] = useState<number | null>(0);
-  const [targetDate, setTargetDate] = useState(() =>
-    addMonthsClamped(today, 12),
-  );
+  const [targetDate, setTargetDate] = useState("");
   const [includeCurrentMonth, setIncludeCurrentMonth] = useState(false);
   const [loadedGoalId, setLoadedGoalId] = useState<string | null>(null);
-  const [createDefaultsWorkspaceKey, setCreateDefaultsWorkspaceKey] = useState<
-    string | null
-  >(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -69,21 +64,15 @@ export default function GoalFormPage() {
     // Hydrate the controlled edit form once after its async query resolves.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setName(detail.goal.name);
-    setTargetAmount(Math.round(detail.goal.targetAmount * 100));
+    setTargetAmount(
+      detail.goal.targetAmount !== null
+        ? Math.round(detail.goal.targetAmount * 100)
+        : null,
+    );
     setInitialAmount(Math.round(detail.goal.initialAmount * 100));
-    setTargetDate(detail.goal.targetDate);
+    setTargetDate(detail.goal.targetDate ?? "");
     setLoadedGoalId(detail.goal.id);
-  }, [detail.goal, loadedGoalId, today]);
-
-  useEffect(() => {
-    if (editing || !workspace) return;
-    const workspaceKey = `${workspace.id}:${workspace.timezone}`;
-    if (createDefaultsWorkspaceKey === workspaceKey) return;
-    // Initialize date-sensitive defaults only after the workspace timezone is known.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setTargetDate(addMonthsClamped(today, 12));
-    setCreateDefaultsWorkspaceKey(workspaceKey);
-  }, [createDefaultsWorkspaceKey, editing, today, workspace]);
+  }, [detail.goal, loadedGoalId]);
 
   const minDate = addMonthsClamped(today, 1);
   const maxDate = addMonthsClamped(today, 120);
@@ -93,15 +82,20 @@ export default function GoalFormPage() {
           (detail.goal.currentAmount - detail.goal.initialAmount) * 100,
         ) + (initialAmount ?? 0)
       : (initialAmount ?? 0);
+  const hasTargetAmount = targetAmount !== null && targetAmount > 0;
+  const hasScheduleInputs = hasTargetAmount && Boolean(targetDate);
+  const showScheduleToggle =
+    hasScheduleInputs && (!editing || detail.goal?.planStartMonth === null);
+
   const preview = useMemo(() => {
-    if (!targetDate) return null;
+    if (!targetDate || targetAmount === null || targetAmount <= 0) return null;
     const startMonth =
       editing && detail.goal ? detail.goal.planStartMonth : null;
     const includeMonth = startMonth
       ? startMonth <= today.slice(0, 7)
       : includeCurrentMonth;
     return previewMonthlyAmount({
-      targetAmountCents: targetAmount ?? 0,
+      targetAmountCents: targetAmount,
       initialAmountCents: savedCents,
       today,
       targetDate,
@@ -122,33 +116,50 @@ export default function GoalFormPage() {
     event.preventDefault();
     const nextErrors: Record<string, string> = {};
     if (!name.trim()) nextErrors.name = t("goals.invalidName");
-    if (!targetAmount || targetAmount <= 0)
+    if (targetAmount !== null && targetAmount <= 0) {
       nextErrors.target = t("goals.invalidTarget");
-    if (
-      !targetDate ||
-      (targetDate !== detail.goal?.targetDate &&
-        (targetDate < minDate || targetDate > maxDate))
-    ) {
-      nextErrors.date = t("goals.invalidDate");
+    }
+    if (targetDate) {
+      if (targetAmount === null || targetAmount <= 0) {
+        nextErrors.target = t("goals.targetAmountRequiredForDate");
+      }
+      if (
+        targetDate !== detail.goal?.targetDate &&
+        (targetDate < minDate || targetDate > maxDate)
+      ) {
+        nextErrors.date = t("goals.invalidDate");
+      }
     }
     setErrors(nextErrors);
-    if (Object.keys(nextErrors).length || !workspaceId || !targetAmount) return;
+    if (Object.keys(nextErrors).length || !workspaceId) return;
 
     setSaving(true);
     setSubmitError(null);
     try {
       let response;
       if (editing && detail.goal) {
-        const body: Record<string, string | number> = {};
+        const body: UpdateGoalDto = {};
         if (name.trim() !== detail.goal.name) body.name = name.trim();
-        if (targetAmount / 100 !== detail.goal.targetAmount) {
-          body.target_amount = targetAmount / 100;
+        const nextTargetMajor =
+          targetAmount !== null ? targetAmount / 100 : null;
+        if (nextTargetMajor !== detail.goal.targetAmount) {
+          body.target_amount = nextTargetMajor;
         }
-        if ((initialAmount ?? 0) / 100 !== detail.goal.initialAmount) {
-          body.initial_amount = (initialAmount ?? 0) / 100;
+        const nextInitialMajor = (initialAmount ?? 0) / 100;
+        if (nextInitialMajor !== detail.goal.initialAmount) {
+          body.initial_amount = nextInitialMajor;
         }
-        if (targetDate !== detail.goal.targetDate)
-          body.target_date = targetDate;
+        const nextTargetDate = targetDate || null;
+        if (nextTargetDate !== detail.goal.targetDate) {
+          body.target_date = nextTargetDate;
+        }
+        if (
+          showScheduleToggle &&
+          detail.goal.planStartMonth === null &&
+          Object.keys(body).length > 0
+        ) {
+          body.include_current_month = includeCurrentMonth;
+        }
         if (Object.keys(body).length === 0) {
           navigate(`/goals/${goalId}`);
           return;
@@ -156,16 +167,24 @@ export default function GoalFormPage() {
         response = await goalsApi.goalsControllerUpdate(
           goalId,
           workspaceId,
-          body as UpdateGoalDto,
+          body,
         );
       } else {
-        response = await goalsApi.goalsControllerCreate(workspaceId, {
+        const createBody: CreateGoalDto = {
           name: name.trim(),
-          target_amount: targetAmount / 100,
           initial_amount: (initialAmount ?? 0) / 100,
-          target_date: targetDate,
-          include_current_month: includeCurrentMonth,
-        } as CreateGoalDto);
+          ...(targetAmount !== null
+            ? { target_amount: targetAmount / 100 }
+            : {}),
+          ...(targetDate ? { target_date: targetDate } : {}),
+          ...(hasScheduleInputs
+            ? { include_current_month: includeCurrentMonth }
+            : {}),
+        };
+        response = await goalsApi.goalsControllerCreate(
+          workspaceId,
+          createBody,
+        );
       }
       const saved = mapGoal(response.data as ApiGoal);
       await queryClient.invalidateQueries({
@@ -198,20 +217,6 @@ export default function GoalFormPage() {
         <WorkspaceErrorState
           message={workspaceError ?? t("common.noWorkspace")}
           onRetry={workspaceError ? () => void retryWorkspace() : undefined}
-        />
-      </PageContainer>
-    );
-  }
-  if (
-    !editing &&
-    createDefaultsWorkspaceKey !== `${workspace.id}:${workspace.timezone}`
-  ) {
-    return (
-      <PageContainer>
-        <AsyncState
-          status="loading"
-          message={t("common.loading")}
-          skeletonRows={5}
         />
       </PageContainer>
     );
@@ -271,8 +276,8 @@ export default function GoalFormPage() {
           <div className="grid gap-4 sm:grid-cols-2">
             <FormField
               label={t("goals.targetAmount")}
+              hint={t("goals.optionalHint")}
               error={errors.target}
-              required
             >
               <MoneyInput
                 currency={currency}
@@ -288,22 +293,38 @@ export default function GoalFormPage() {
               />
             </FormField>
           </div>
-          <FormField label={t("goals.targetDate")} error={errors.date} required>
-            <Input
-              type="date"
-              min={
-                editing &&
-                targetDate === detail.goal?.targetDate &&
-                targetDate < minDate
-                  ? targetDate
-                  : minDate
-              }
-              max={maxDate}
-              value={targetDate}
-              onChange={(event) => setTargetDate(event.target.value)}
-            />
-          </FormField>
-          {!editing ? (
+          <div className="space-y-1.5">
+            <FormField
+              label={t("goals.targetDate")}
+              hint={t("goals.optionalHint")}
+              error={errors.date}
+            >
+              <Input
+                type="date"
+                min={
+                  editing &&
+                  targetDate === detail.goal?.targetDate &&
+                  targetDate < minDate
+                    ? targetDate
+                    : minDate
+                }
+                max={maxDate}
+                value={targetDate}
+                onChange={(event) => setTargetDate(event.target.value)}
+              />
+            </FormField>
+            {targetDate ? (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => setTargetDate("")}
+              >
+                {t("goals.clearField")}
+              </Button>
+            ) : null}
+          </div>
+          {showScheduleToggle ? (
             <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-border p-3">
               <input
                 type="checkbox"
@@ -350,30 +371,67 @@ export default function GoalFormPage() {
             <Sparkles className="text-primary" size={18} aria-hidden="true" />
             <h2 className="font-semibold">{t("goals.livePlan")}</h2>
           </div>
-          <PlanValue
-            label={t("goals.monthlyNeeded")}
-            value={
-              preview && targetDate >= today && preview.months > 0
-                ? formatCurrency(preview.monthlyAmountCents / 100, currency)
-                : t("goals.noMonthlyEstimate")
-            }
-            prominent
-          />
-          <PlanValue
-            label={t("goals.remaining")}
-            value={formatCurrency(
-              Math.max((targetAmount ?? 0) - savedCents, 0) / 100,
-              currency,
-            )}
-          />
-          <PlanValue
-            label={t("goals.plannedMonths")}
-            value={String(preview?.months ?? 0)}
-          />
-          <div className="flex items-center gap-2 border-t border-border pt-4 text-sm text-muted-foreground">
-            <CalendarDays size={16} aria-hidden="true" />
-            {targetDate ? formatLongDate(targetDate, i18n.language) : "-"}
-          </div>
+          {hasScheduleInputs ? (
+            <>
+              <PlanValue
+                label={t("goals.monthlyNeeded")}
+                value={
+                  preview && targetDate >= today && preview.months > 0
+                    ? formatCurrency(preview.monthlyAmountCents / 100, currency)
+                    : t("goals.noMonthlyEstimate")
+                }
+                prominent
+              />
+              <PlanValue
+                label={t("goals.remaining")}
+                value={formatCurrency(
+                  Math.max((targetAmount ?? 0) - savedCents, 0) / 100,
+                  currency,
+                )}
+              />
+              <PlanValue
+                label={t("goals.plannedMonths")}
+                value={String(preview?.months ?? 0)}
+              />
+              <div className="flex items-center gap-2 border-t border-border pt-4 text-sm text-muted-foreground">
+                <CalendarDays size={16} aria-hidden="true" />
+                {formatLongDate(targetDate, i18n.language)}
+              </div>
+            </>
+          ) : hasTargetAmount ? (
+            <>
+              <PlanValue
+                label={t("goals.monthlyNeeded")}
+                value={t("goals.noMonthlyEstimate")}
+                prominent
+              />
+              <PlanValue
+                label={t("goals.remaining")}
+                value={formatCurrency(
+                  Math.max((targetAmount ?? 0) - savedCents, 0) / 100,
+                  currency,
+                )}
+              />
+              <p className="border-t border-border pt-4 text-xs text-muted-foreground">
+                {t("goals.targetOnlyHint")}
+              </p>
+            </>
+          ) : (
+            <>
+              <PlanValue
+                label={t("goals.currentBalance")}
+                value={formatCurrency(savedCents / 100, currency)}
+                prominent
+              />
+              <PlanValue
+                label={t("goals.targetSummary")}
+                value={t("goals.openFundNoCeiling")}
+              />
+              <p className="border-t border-border pt-4 text-xs text-muted-foreground">
+                {t("goals.openFundLivePlanHint")}
+              </p>
+            </>
+          )}
         </Card>
       </form>
     </PageContainer>

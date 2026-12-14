@@ -14,7 +14,13 @@ import { PrismaService } from "../../shared/database/prisma.service";
 import { parseDateOnly } from "../../shared/utils/validation";
 import { centsToDisplayAmount } from "../../shared/currency/display-values";
 import { WorkspaceService } from "../workspace/workspace.service";
-import { CreateGoalDto, GoalOperationDto, UpdateGoalDto } from "./goals.dto";
+import {
+  CreateGoalDto,
+  GoalOperationDto,
+  SplitDepositDto,
+  UpdateGoalDto,
+  UpdateSavingsBalanceDto,
+} from "./goals.dto";
 import {
   addUtcMonthsClamped,
   calculateGoalPlan,
@@ -26,7 +32,31 @@ const GOAL_NOT_FOUND = "Goal not found";
 const GOAL_ARCHIVED = "Archived goals are read-only";
 const NEGATIVE_BALANCE = "Goal balance cannot be negative";
 const DATE_RANGE = "Target date must be between 1 and 120 months from today";
+const TARGET_DATE_REQUIRES_AMOUNT = "Target date requires a target amount";
+const DUPLICATE_GOAL_ID = "Duplicate goal_id values are not allowed";
+const SPLIT_TOTAL_MISMATCH =
+  "Total amount must equal the sum of split deposit items";
+const GOAL_CURRENCY_MISMATCH =
+  "Goal currency must match workspace base currency";
+const SERIALIZATION_CONFLICT_MESSAGE =
+  "Resource was modified concurrently; please try again";
 const SERIALIZABLE_RETRY_LIMIT = 3;
+
+export type SavingsBalanceCheckState =
+  "unset" | "unassigned" | "matched" | "over_allocated" | "stale";
+
+export interface SavingsBalanceCheckResult {
+  currency: string;
+  pool_total: number;
+  completed_count: number;
+  completed_total: number;
+  excluded_other_currency_count: number;
+  actual_balance: number | null;
+  pool_total_at_check: number | null;
+  checked_at: string | null;
+  difference: number | null;
+  state: SavingsBalanceCheckState;
+}
 
 type GoalWithOperations = Prisma.GoalGetPayload<{
   include: { operations: true };
@@ -45,7 +75,10 @@ export class GoalsService {
     const goals = await this.prisma.goal.findMany({
       where: { workspaceId, ...(includeArchived ? {} : { archivedAt: null }) },
       include: { operations: true },
-      orderBy: [{ targetDate: "asc" }, { createdAt: "asc" }],
+      orderBy: [
+        { targetDate: { sort: "asc", nulls: "last" } },
+        { createdAt: "asc" },
+      ],
     });
     return goals.map((goal) => mapGoal(goal, context.today, false));
   }
@@ -56,24 +89,221 @@ export class GoalsService {
     return mapGoal(goal, context.today, true);
   }
 
+  async getBalanceCheck(
+    workspaceId: string,
+  ): Promise<SavingsBalanceCheckResult> {
+    const context = await this.context(workspaceId);
+    return this.computeBalanceCheck(workspaceId, context.currency, this.prisma);
+  }
+
+  async updateBalanceCheck(
+    workspaceId: string,
+    userId: string,
+    body: UpdateSavingsBalanceDto,
+  ): Promise<SavingsBalanceCheckResult> {
+    const amountCents = toBigIntCents(body.amount);
+    return this.runSerializable(async (tx) => {
+      const context = await this.context(workspaceId, tx);
+      const summary = await this.summarizePool(
+        workspaceId,
+        context.currency,
+        tx,
+      );
+      const checkedAt = new Date();
+      const snapshot = await tx.savingsBalanceSnapshot.upsert({
+        where: { workspaceId },
+        update: {
+          amount: amountCents,
+          poolTotalAtCheck: summary.poolTotalCents,
+          currency: context.currency,
+          checkedAt,
+        },
+        create: {
+          workspaceId,
+          amount: amountCents,
+          poolTotalAtCheck: summary.poolTotalCents,
+          currency: context.currency,
+          checkedAt,
+        },
+      });
+      await this.auditService.record(
+        {
+          action: AUDIT_ACTIONS.SAVINGS_BALANCE_UPDATED,
+          workspaceId,
+          userId,
+          entityType: AUDIT_ENTITY_TYPES.WORKSPACE,
+          entityId: workspaceId,
+          metadata: {
+            amount: snapshot.amount.toString(),
+            pool_total_at_check: snapshot.poolTotalAtCheck.toString(),
+            currency: snapshot.currency,
+            checked_at: snapshot.checkedAt.toISOString(),
+          },
+        },
+        tx,
+      );
+      return evaluateBalanceCheck(context.currency, summary, snapshot);
+    });
+  }
+
+  async clearBalanceCheck(workspaceId: string, userId: string): Promise<void> {
+    await this.prisma.$transaction(async (tx) => {
+      const context = await this.context(workspaceId, tx);
+      const deleted = await tx.savingsBalanceSnapshot.deleteMany({
+        where: { workspaceId },
+      });
+      if (deleted.count > 0) {
+        await this.auditService.record(
+          {
+            action: AUDIT_ACTIONS.SAVINGS_BALANCE_CLEARED,
+            workspaceId,
+            userId,
+            entityType: AUDIT_ENTITY_TYPES.WORKSPACE,
+            entityId: workspaceId,
+            metadata: {
+              reason: "user_cleared",
+              currency: context.currency,
+            },
+          },
+          tx,
+        );
+      }
+    });
+  }
+
+  async createSplitDeposit(
+    workspaceId: string,
+    userId: string,
+    body: SplitDepositDto,
+  ) {
+    const normalizedItems = body.items.map((item) => ({
+      goalId: item.goal_id.trim(),
+      amountCents: toCents(item.amount),
+    }));
+    const uniqueIds = new Set(normalizedItems.map((item) => item.goalId));
+    if (uniqueIds.size !== normalizedItems.length) {
+      throw new BadRequestException(DUPLICATE_GOAL_ID);
+    }
+    const itemsTotalCents = normalizedItems.reduce(
+      (sum, item) => sum + BigInt(item.amountCents),
+      0n,
+    );
+    if (body.total_amount !== undefined) {
+      const expectedTotalCents = toBigIntCents(body.total_amount);
+      if (expectedTotalCents !== itemsTotalCents) {
+        throw new BadRequestException(SPLIT_TOTAL_MISMATCH);
+      }
+    }
+    const note = normalizeNote(body.note);
+    const sortedIds = [...uniqueIds].sort();
+
+    return this.runSerializable(async (tx) => {
+      const context = await this.context(workspaceId, tx);
+      const operationDate = parseOperationDate(body.date, context.today);
+
+      await tx.$queryRaw<Array<{ id: string }>>(
+        Prisma.sql`SELECT "id" FROM "goals" WHERE "workspace_id" = ${workspaceId} AND "id" = ANY(${sortedIds}::text[]) ORDER BY "id" ASC FOR UPDATE`,
+      );
+
+      const goals = await tx.goal.findMany({
+        where: { workspaceId, id: { in: sortedIds } },
+        select: { id: true, currency: true, archivedAt: true },
+      });
+      const goalsById = new Map(goals.map((goal) => [goal.id, goal]));
+
+      for (const item of normalizedItems) {
+        const target = goalsById.get(item.goalId);
+        if (!target) {
+          throw new NotFoundException(GOAL_NOT_FOUND);
+        }
+        assertMutable(target);
+        if (target.currency !== context.currency) {
+          throw new BadRequestException(GOAL_CURRENCY_MISMATCH);
+        }
+      }
+
+      const createdOperations: GoalOperation[] = [];
+      for (const item of normalizedItems) {
+        const created = await tx.goalOperation.create({
+          data: {
+            workspaceId,
+            goalId: item.goalId,
+            type: "deposit",
+            amount: item.amountCents,
+            date: operationDate,
+            note,
+          },
+        });
+        createdOperations.push(created);
+      }
+
+      await this.auditService.record(
+        {
+          action: AUDIT_ACTIONS.GOAL_SPLIT_DEPOSIT_CREATED,
+          workspaceId,
+          userId,
+          entityType: AUDIT_ENTITY_TYPES.GOAL_OPERATION,
+          entityId: createdOperations[0]?.id ?? null,
+          metadata: {
+            date: dateString(operationDate),
+            note,
+            currency: context.currency,
+            total_amount: itemsTotalCents.toString(),
+            item_count: createdOperations.length,
+            items: createdOperations.map((operation) => ({
+              operation_id: operation.id,
+              goal_id: operation.goalId,
+              amount: operation.amount,
+            })),
+          },
+        },
+        tx,
+      );
+
+      return {
+        date: dateString(operationDate),
+        note,
+        total_amount: bigIntCentsToDisplayAmount(itemsTotalCents),
+        operations: createdOperations.map(mapOperation),
+      };
+    });
+  }
+
   async create(workspaceId: string, userId: string, body: CreateGoalDto) {
     const initialAmount = toCents(body.initial_amount ?? 0);
+    const targetAmount =
+      body.target_amount === undefined || body.target_amount === null
+        ? null
+        : toCents(body.target_amount);
+    const hasTargetDate =
+      body.target_date !== undefined && body.target_date !== null;
+
+    if (hasTargetDate && targetAmount === null) {
+      throw new BadRequestException(TARGET_DATE_REQUIRES_AMOUNT);
+    }
+
     const { goal, context } = await this.runSerializable(async (tx) => {
       const context = await this.context(workspaceId, tx);
-      const targetDate = parseTargetDate(body.target_date, context.today);
+      const targetDate = hasTargetDate
+        ? parseTargetDate(body.target_date!, context.today)
+        : null;
+      const planStartMonth =
+        targetAmount !== null && targetDate !== null
+          ? startOfUtcMonth(
+              body.include_current_month
+                ? context.today
+                : addUtcMonthsClamped(context.today, 1),
+            )
+          : null;
       const created = await tx.goal.create({
         data: {
           workspaceId,
           name: normalizeName(body.name),
-          targetAmount: toCents(body.target_amount),
+          targetAmount,
           initialAmount,
           currency: context.currency,
           targetDate,
-          planStartMonth: startOfUtcMonth(
-            body.include_current_month
-              ? context.today
-              : addUtcMonthsClamped(context.today, 1),
-          ),
+          planStartMonth,
         },
         include: { operations: true },
       });
@@ -99,10 +329,17 @@ export class GoalsService {
     goalId: string,
     body: UpdateGoalDto,
   ) {
-    if (Object.values(body).every((value) => value === undefined))
+    if (
+      body.name === undefined &&
+      body.target_amount === undefined &&
+      body.initial_amount === undefined &&
+      body.target_date === undefined
+    ) {
       throw new BadRequestException("At least one field is required");
-    const context = await this.context(workspaceId);
-    const goal = await this.runSerializable(async (tx) => {
+    }
+
+    const { goal, context } = await this.runSerializable(async (tx) => {
+      const context = await this.context(workspaceId, tx);
       const previous = await this.findGoal(workspaceId, goalId, tx);
       assertMutable(previous);
       const initialAmount =
@@ -112,6 +349,47 @@ export class GoalsService {
       if (balanceCents(previous.operations, initialAmount) < 0) {
         throw new ConflictException(NEGATIVE_BALANCE);
       }
+
+      const nextTargetAmount =
+        body.target_amount === undefined
+          ? previous.targetAmount
+          : body.target_amount === null
+            ? null
+            : toCents(body.target_amount);
+
+      let nextTargetDate = previous.targetDate;
+      if (body.target_date !== undefined) {
+        if (body.target_date === null) {
+          nextTargetDate = null;
+        } else if (
+          previous.targetDate !== null &&
+          body.target_date === dateString(previous.targetDate)
+        ) {
+          nextTargetDate = previous.targetDate;
+        } else {
+          nextTargetDate = parseTargetDate(body.target_date, context.today);
+        }
+      }
+
+      if (nextTargetDate !== null && nextTargetAmount === null) {
+        throw new BadRequestException(TARGET_DATE_REQUIRES_AMOUNT);
+      }
+
+      const shouldHavePlanStart =
+        nextTargetAmount !== null && nextTargetDate !== null;
+      const nextPlanStartMonth = shouldHavePlanStart
+        ? (previous.planStartMonth ??
+          startOfUtcMonth(
+            body.include_current_month
+              ? context.today
+              : addUtcMonthsClamped(context.today, 1),
+          ))
+        : null;
+
+      const planStartChanged =
+        (previous.planStartMonth?.getTime() ?? null) !==
+        (nextPlanStartMonth?.getTime() ?? null);
+
       const updated = await tx.goal.update({
         where: { workspaceId_id: { workspaceId, id: goalId } },
         data: {
@@ -120,11 +398,12 @@ export class GoalsService {
             : { name: normalizeName(body.name) }),
           ...(body.target_amount === undefined
             ? {}
-            : { targetAmount: toCents(body.target_amount) }),
+            : { targetAmount: nextTargetAmount }),
           ...(body.initial_amount === undefined ? {} : { initialAmount }),
           ...(body.target_date === undefined
             ? {}
-            : { targetDate: parseTargetDate(body.target_date, context.today) }),
+            : { targetDate: nextTargetDate }),
+          ...(planStartChanged ? { planStartMonth: nextPlanStartMonth } : {}),
         },
         include: { operations: true },
       });
@@ -142,7 +421,7 @@ export class GoalsService {
         },
         tx,
       );
-      return updated;
+      return { goal: updated, context };
     });
     return mapGoal(goal, context.today, true);
   }
@@ -324,6 +603,69 @@ export class GoalsService {
     });
   }
 
+  private async computeBalanceCheck(
+    workspaceId: string,
+    currency: string,
+    prisma: Prisma.TransactionClient | PrismaService,
+  ): Promise<SavingsBalanceCheckResult> {
+    const [summary, snapshot] = await Promise.all([
+      this.summarizePool(workspaceId, currency, prisma),
+      prisma.savingsBalanceSnapshot.findUnique({ where: { workspaceId } }),
+    ]);
+    return evaluateBalanceCheck(currency, summary, snapshot);
+  }
+
+  private async summarizePool(
+    workspaceId: string,
+    currency: string,
+    prisma: Prisma.TransactionClient | PrismaService,
+  ) {
+    const goals = await prisma.goal.findMany({
+      where: { workspaceId, archivedAt: null },
+      select: {
+        targetAmount: true,
+        initialAmount: true,
+        currency: true,
+        operations: {
+          select: {
+            type: true,
+            amount: true,
+          },
+        },
+      },
+    });
+
+    let poolTotalCents = 0n;
+    let completedCount = 0;
+    let completedTotalCents = 0n;
+    let excludedOtherCurrencyCount = 0;
+
+    for (const goal of goals) {
+      if (goal.currency !== currency) {
+        excludedOtherCurrencyCount += 1;
+        continue;
+      }
+      const deposited = sumOperationsBigInt(goal.operations, "deposit");
+      const withdrawn = sumOperationsBigInt(goal.operations, "withdrawal");
+      const currentCents = BigInt(goal.initialAmount) + deposited - withdrawn;
+      poolTotalCents += currentCents;
+      if (
+        goal.targetAmount !== null &&
+        currentCents >= BigInt(goal.targetAmount)
+      ) {
+        completedCount += 1;
+        completedTotalCents += currentCents;
+      }
+    }
+
+    return {
+      poolTotalCents,
+      completedCount,
+      completedTotalCents,
+      excludedOtherCurrencyCount,
+    };
+  }
+
   private async context(workspaceId: string, tx?: Prisma.TransactionClient) {
     const workspace = await this.workspaceService.getWorkspaceById(
       workspaceId,
@@ -380,17 +722,74 @@ export class GoalsService {
           isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
         });
       } catch (error) {
-        if (
-          !isSerializationConflict(error) ||
-          attempt === SERIALIZABLE_RETRY_LIMIT
-        ) {
+        if (!isSerializationConflict(error)) {
           throw error;
+        }
+        if (attempt === SERIALIZABLE_RETRY_LIMIT) {
+          throw new ConflictException(SERIALIZATION_CONFLICT_MESSAGE);
         }
       }
     }
 
-    throw new Error("Serializable transaction retry limit exhausted");
+    throw new ConflictException(SERIALIZATION_CONFLICT_MESSAGE);
   }
+}
+
+function evaluateBalanceCheck(
+  currency: string,
+  summary: {
+    poolTotalCents: bigint;
+    completedCount: number;
+    completedTotalCents: bigint;
+    excludedOtherCurrencyCount: number;
+  },
+  snapshot: {
+    amount: bigint;
+    poolTotalAtCheck: bigint;
+    currency: string;
+    checkedAt: Date;
+  } | null,
+): SavingsBalanceCheckResult {
+  let state: SavingsBalanceCheckState;
+  let difference: number | null = null;
+
+  if (!snapshot) {
+    state = "unset";
+  } else if (
+    snapshot.currency !== currency ||
+    summary.poolTotalCents < snapshot.poolTotalAtCheck ||
+    (summary.poolTotalCents > snapshot.amount &&
+      summary.poolTotalCents > snapshot.poolTotalAtCheck)
+  ) {
+    state = "stale";
+  } else {
+    const diffCents = snapshot.amount - summary.poolTotalCents;
+    difference = bigIntCentsToDisplayAmount(diffCents);
+    if (diffCents > 0n) {
+      state = "unassigned";
+    } else if (diffCents === 0n) {
+      state = "matched";
+    } else {
+      state = "over_allocated";
+    }
+  }
+
+  return {
+    currency,
+    pool_total: bigIntCentsToDisplayAmount(summary.poolTotalCents),
+    completed_count: summary.completedCount,
+    completed_total: bigIntCentsToDisplayAmount(summary.completedTotalCents),
+    excluded_other_currency_count: summary.excludedOtherCurrencyCount,
+    actual_balance: snapshot
+      ? bigIntCentsToDisplayAmount(snapshot.amount)
+      : null,
+    pool_total_at_check: snapshot
+      ? bigIntCentsToDisplayAmount(snapshot.poolTotalAtCheck)
+      : null,
+    checked_at: snapshot ? snapshot.checkedAt.toISOString() : null,
+    difference,
+    state,
+  };
 }
 
 function mapGoal(
@@ -413,14 +812,23 @@ function mapGoal(
     id: goal.id,
     workspace_id: goal.workspaceId,
     name: goal.name,
-    target_amount: centsToDisplayAmount(goal.targetAmount),
+    target_amount:
+      goal.targetAmount === null
+        ? null
+        : centsToDisplayAmount(goal.targetAmount),
     initial_amount: centsToDisplayAmount(goal.initialAmount),
     currency: goal.currency,
-    target_date: dateString(goal.targetDate),
-    plan_start_month: dateString(goal.planStartMonth).slice(0, 7),
+    target_date: goal.targetDate === null ? null : dateString(goal.targetDate),
+    plan_start_month:
+      goal.planStartMonth === null
+        ? null
+        : dateString(goal.planStartMonth).slice(0, 7),
     archived_at: goal.archivedAt,
     current_amount: centsToDisplayAmount(plan.currentAmountCents),
-    remaining_amount: centsToDisplayAmount(plan.remainingAmountCents),
+    remaining_amount:
+      plan.remainingAmountCents === null
+        ? null
+        : centsToDisplayAmount(plan.remainingAmountCents),
     progress_percentage: plan.progressPercentage,
     remaining_months: plan.remainingMonths,
     recommended_monthly_amount:
@@ -484,7 +892,7 @@ function normalizeNote(value?: string): string | null {
   return note ? note : null;
 }
 
-function assertMutable(goal: Goal): void {
+function assertMutable(goal: Pick<Goal, "archivedAt">): void {
   if (goal.archivedAt) throw new ConflictException(GOAL_ARCHIVED);
 }
 
@@ -506,8 +914,37 @@ function sumOperations(operations: GoalOperation[], type: string): number {
   );
 }
 
+function sumOperationsBigInt(
+  operations: ReadonlyArray<{ type: string; amount: number }>,
+  type: string,
+): bigint {
+  return operations.reduce(
+    (sum, operation) =>
+      sum + (operation.type === type ? BigInt(operation.amount) : 0n),
+    0n,
+  );
+}
+
 function toCents(value: number): number {
-  return Math.round(value * 100);
+  const cents = Math.round(value * 100);
+  return Object.is(cents, -0) ? 0 : cents;
+}
+
+function toBigIntCents(value: number): bigint {
+  const normalized = value.toFixed(2);
+  const negative = normalized.startsWith("-");
+  const unsigned = negative ? normalized.slice(1) : normalized;
+  const [wholePart = "0", fracPart = "00"] = unsigned.split(".");
+  const cents = BigInt(wholePart) * 100n + BigInt(fracPart.padEnd(2, "0"));
+  return negative && cents !== 0n ? -cents : cents;
+}
+
+function bigIntCentsToDisplayAmount(amountInCents: bigint): number {
+  const sign = amountInCents < 0n ? "-" : "";
+  const abs = amountInCents < 0n ? -amountInCents : amountInCents;
+  const whole = abs / 100n;
+  const cents = (abs % 100n).toString().padStart(2, "0");
+  return Number(`${sign}${whole}.${cents}`);
 }
 
 function dateString(date: Date): string {
@@ -523,10 +960,14 @@ function isSerializationConflict(error: unknown): boolean {
     code?: string;
     driverAdapterError?: { cause?: { originalCode?: string } };
   } | null;
-  // Raw row-lock queries expose PostgreSQL's serialization conflict through P2010.
+  const sqlState = meta?.code;
+  const driverSqlState = meta?.driverAdapterError?.cause?.originalCode;
+  // Raw row-lock queries expose PostgreSQL serialization/deadlock conflicts through P2010.
   return (
-    meta?.code === "40001" ||
-    meta?.driverAdapterError?.cause?.originalCode === "40001"
+    sqlState === "40001" ||
+    sqlState === "40P01" ||
+    driverSqlState === "40001" ||
+    driverSqlState === "40P01"
   );
 }
 
@@ -538,8 +979,9 @@ function goalAudit(goal: Goal) {
     target_amount: goal.targetAmount,
     initial_amount: goal.initialAmount,
     currency: goal.currency,
-    target_date: dateString(goal.targetDate),
-    plan_start_month: dateString(goal.planStartMonth),
+    target_date: goal.targetDate === null ? null : dateString(goal.targetDate),
+    plan_start_month:
+      goal.planStartMonth === null ? null : dateString(goal.planStartMonth),
     archived_at: goal.archivedAt?.toISOString() ?? null,
   };
 }

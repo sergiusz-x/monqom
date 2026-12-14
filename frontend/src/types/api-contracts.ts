@@ -62,21 +62,44 @@ export interface ApiGoal {
   id: string;
   workspace_id: string;
   name: string;
-  target_amount: number;
+  target_amount: number | null;
   initial_amount: number;
   currency: string;
-  target_date: string;
-  plan_start_month: string;
+  target_date: string | null;
+  plan_start_month: string | null;
   archived_at: string | null;
   current_amount: number;
-  remaining_amount: number;
-  progress_percentage: number;
-  remaining_months: number;
+  remaining_amount: number | null;
+  progress_percentage: number | null;
+  remaining_months: number | null;
   recommended_monthly_amount: number | null;
   status: "active" | "completed" | "overdue";
   operations?: ApiGoalOperation[];
   created_at: string;
   updated_at: string;
+}
+
+export type ApiSavingsBalanceCheckState =
+  "unset" | "unassigned" | "matched" | "over_allocated" | "stale";
+
+export interface ApiSavingsBalanceCheck {
+  currency: string;
+  pool_total: number;
+  completed_count: number;
+  completed_total: number;
+  excluded_other_currency_count: number;
+  actual_balance: number | null;
+  pool_total_at_check: number | null;
+  checked_at: string | null;
+  difference: number | null;
+  state: ApiSavingsBalanceCheckState;
+}
+
+export interface ApiGoalSplitDepositResponse {
+  date: string;
+  note: string | null;
+  total_amount: number;
+  operations: ApiGoalOperation[];
 }
 
 export type ApiPaymentSourceType =

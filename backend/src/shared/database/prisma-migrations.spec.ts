@@ -201,4 +201,34 @@ describe("Prisma migrations", () => {
       "CHECK (\"type\" IN ('deposit', 'withdrawal'))",
     );
   });
+
+  it("adds savings balance snapshots and nullable open goal fields with consistency checks", () => {
+    const migrationPath = join(
+      __dirname,
+      "..",
+      "..",
+      "..",
+      "prisma",
+      "migrations",
+      "0034_savings_overview_and_open_goals",
+      "migration.sql",
+    );
+    const migrationSql = readFileSync(migrationPath, "utf8");
+    expect(migrationSql).toContain('CREATE TABLE "savings_balance_snapshots"');
+    expect(migrationSql).toContain('"amount" BIGINT NOT NULL');
+    expect(migrationSql).toContain('"pool_total_at_check" BIGINT NOT NULL');
+    expect(migrationSql).toContain(
+      'ALTER COLUMN "target_amount" DROP NOT NULL',
+    );
+    expect(migrationSql).toContain('ALTER COLUMN "target_date" DROP NOT NULL');
+    expect(migrationSql).toContain(
+      'ALTER COLUMN "plan_start_month" DROP NOT NULL',
+    );
+    expect(migrationSql).toContain(
+      'CHECK ("target_amount" IS NULL OR "target_amount" > 0)',
+    );
+    expect(migrationSql).toContain(
+      'CHECK (("plan_start_month" IS NOT NULL) = ("target_amount" IS NOT NULL AND "target_date" IS NOT NULL))',
+    );
+  });
 });

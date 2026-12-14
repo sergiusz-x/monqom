@@ -101,6 +101,7 @@ model Workspace {
   incomeRules MonthlyPlanIncomeRule[]
   goals           Goal[]
   goalOperations  GoalOperation[]
+  savingsBalanceSnapshot SavingsBalanceSnapshot?
   auditEvents     AuditEvent[]
   transactionTags TransactionTag[]
   integrations    Integration[]
@@ -380,23 +381,36 @@ model Goal {
   id             String    @id @default(uuid())
   workspaceId    String    @map("workspace_id")
   name           String
-  targetAmount   Int       @map("target_amount")
+  targetAmount   Int?      @map("target_amount")
   initialAmount  Int       @default(0) @map("initial_amount")
   currency       String
-  targetDate     DateTime  @map("target_date") @db.Date
-  planStartMonth DateTime  @map("plan_start_month") @db.Date
+  targetDate     DateTime? @map("target_date") @db.Date
+  planStartMonth DateTime? @map("plan_start_month") @db.Date
   archivedAt     DateTime? @map("archived_at")
   createdAt      DateTime  @default(now()) @map("created_at")
   updatedAt      DateTime  @updatedAt @map("updated_at")
 
-  workspace  Workspace       @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-  operations GoalOperation[]
+  workspace          Workspace               @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  operations         GoalOperation[]
   monthlyAllocations MonthlyGoalAllocation[]
 
   @@unique([workspaceId, id])
   @@index([workspaceId, archivedAt])
   @@index([workspaceId, targetDate])
   @@map("goals")
+}
+
+model SavingsBalanceSnapshot {
+  workspaceId      String   @id @map("workspace_id")
+  amount           BigInt
+  poolTotalAtCheck BigInt   @map("pool_total_at_check")
+  currency         String
+  checkedAt        DateTime @map("checked_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@map("savings_balance_snapshots")
 }
 
 model GoalOperation {

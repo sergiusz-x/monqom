@@ -12,6 +12,9 @@ describe("GoalsController authorization policy", () => {
     "createOperation",
     "updateOperation",
     "deleteOperation",
+    "updateBalanceCheck",
+    "clearBalanceCheck",
+    "createSplitDeposit",
   ] as const;
 
   it.each(mutations)("requires an admin-or-owner role for %s", (method) => {
@@ -23,7 +26,7 @@ describe("GoalsController authorization policy", () => {
     ).toBe("admin");
   });
 
-  it.each(["list", "get"] as const)(
+  it.each(["list", "get", "getBalanceCheck"] as const)(
     "keeps %s available to workspace members",
     (method) => {
       expect(

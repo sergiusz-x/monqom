@@ -41,7 +41,7 @@ cleanup() {
       docker run --pull=never --rm \
         --volume "$staging:/screenshots" \
         --entrypoint sh \
-        mcr.microsoft.com/playwright:v1.62.0-noble \
+        mcr.microsoft.com/playwright:v1.65.2-noble \
         -c 'chmod -R a+rwX /screenshots' >/dev/null 2>&1 || true
     fi
     rm -rf "$staging" "$next" || true
@@ -59,7 +59,7 @@ docker run --rm \
   --env SCREENSHOT_OUTPUT=/screenshots \
   --env SCREENSHOT_BASE_URL=http://frontend:5173 \
   --env HOME=/tmp \
-  mcr.microsoft.com/playwright:v1.62.0-noble \
+  mcr.microsoft.com/playwright:v1.65.2-noble \
   node frontend/node_modules/@playwright/test/cli.js test \
   --config frontend/playwright.screenshots.config.ts \
   --grep "$grep_pattern"

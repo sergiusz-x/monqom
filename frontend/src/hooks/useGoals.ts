@@ -1,9 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { goalsApi } from "@/api/contract";
 import { getApiErrorMessage } from "@/lib/api-errors";
-import { mapGoal } from "@/lib/goals";
+import { mapGoal, mapSavingsBalanceCheck } from "@/lib/goals";
 import { queryKeys } from "@/lib/query-client";
-import type { ApiGoal } from "@/types/api-contracts";
+import type { ApiGoal, ApiSavingsBalanceCheck } from "@/types/api-contracts";
 
 export function useGoals(workspaceId: string, includeArchived = true) {
   const query = useQuery({
@@ -39,6 +39,28 @@ export function useGoal(workspaceId: string, goalId: string) {
   });
   return {
     goal: query.data ?? null,
+    isLoading: query.isPending,
+    error: query.isError ? getApiErrorMessage(query.error) : null,
+    retry: query.refetch,
+  };
+}
+
+export function useSavingsBalanceCheck(workspaceId: string) {
+  const query = useQuery({
+    queryKey: [...queryKeys.goals(workspaceId), "balance-check"],
+    enabled: Boolean(workspaceId),
+    queryFn: async ({ signal }) => {
+      const response = await goalsApi.goalsControllerGetBalanceCheck(
+        workspaceId,
+        { signal },
+      );
+      return mapSavingsBalanceCheck(
+        response.data as unknown as ApiSavingsBalanceCheck,
+      );
+    },
+  });
+  return {
+    balanceCheck: query.data ?? null,
     isLoading: query.isPending,
     error: query.isError ? getApiErrorMessage(query.error) : null,
     retry: query.refetch,
